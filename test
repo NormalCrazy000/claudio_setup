@@ -1,1 +1,444 @@
 
+ 1 
+ 
+# CLAUDE.md
+ 2 
+ 
+ 3 
+ 
+> Template generico. Compila le sezioni tra `< >` e cancella quelle che non servono.
+ 4 
+ 
+> Regola d'oro: questo file viene letto a **ogni** richiesta → tienilo corto (idealmente < 200 righe),
+ 5 
+ 
+> concreto e privo di ovvietà. Se una regola non ha mai cambiato il comportamento del modello, eliminala.
+ 6 
+ 
+ 7 
+ 
+---
+ 8 
+ 
+ 9 
+ 
+## 1. Progetto
+ 10 
+ 
+ 11 
+ 
+- **Nome**: `<nome-progetto>`
+ 12 
+ 
+- **Cosa fa**: `<una o due frasi, in linguaggio umano>`
+ 13 
+ 
+- **Linguaggio / runtime**: `<es. linguaggio + versione esatta>`
+ 14 
+ 
+- **Build tool / package manager**: `<es. tool + versione>`
+ 15 
+ 
+- **Framework principali**: `<lista breve>`
+ 16 
+ 
+- **Stato**: `<prototipo | produzione | legacy in migrazione>`
+ 17 
+ 
+ 18 
+ 
+---
+ 19 
+ 
+ 20 
+ 
+## 2. Comandi
+ 21 
+ 
+ 22 
+ 
+> ⚠️ Non inventare comandi: usa **solo** quelli elencati qui. Se serve un comando non presente, chiedimelo.
+ 23 
+ 
+ 24 
+ 
+| Scopo | Comando |
+ 25 
+ 
+|---|---|
+ 26 
+ 
+| Setup iniziale / installazione dipendenze | `<comando>` |
+ 27 
+ 
+| Build | `<comando>` |
+ 28 
+ 
+| Avvio in locale (dev) | `<comando>` |
+ 29 
+ 
+| Test — suite completa | `<comando>` |
+ 30 
+ 
+| Test — singolo file | `<comando con placeholder del path>` |
+ 31 
+ 
+| Test — singolo caso/nome | `<comando con placeholder>` |
+ 32 
+ 
+| Lint | `<comando>` |
+ 33 
+ 
+| Formattazione automatica | `<comando>` |
+ 34 
+ 
+| Type check / compilazione statica | `<comando>` |
+ 35 
+ 
+| Migrazioni DB | `<comando>` |
+ 36 
+ 
+| Servizi di supporto (DB, broker, ecc.) | `<comando>` |
+ 37 
+ 
+ 38 
+ 
+**Prima di considerare un task completo**, esegui in quest'ordine:
+ 39 
+ 
+1. `<formatter>`
+ 40 
+ 
+2. `<lint>`
+ 41 
+ 
+3. `<type check>`
+ 42 
+ 
+4. `<test>`
+ 43 
+ 
+ 44 
+ 
+Se uno step fallisce, correggi prima di proseguire; non disabilitare regole né marcare test come skipped per farli passare.
+ 45 
+ 
+ 46 
+ 
+---
+ 47 
+ 
+ 48 
+ 
+## 3. Architettura
+ 49 
+ 
+ 50 
+ 
+> Descrivi ciò che **non** si deduce leggendo un singolo file. Niente elenco esaustivo delle cartelle.
+ 51 
+ 
+ 52 
+ 
+```
+ 53 
+ 
+<albero delle directory principali, solo 1–2 livelli, con una riga di commento per ciascuna>
+ 54 
+ 
+```
+ 55 
+ 
+ 56 
+ 
+- **Flusso principale**: `<es. richiesta → entrypoint → layer → persistenza>`
+ 57 
+ 
+- **Confini tra moduli**: `<chi può dipendere da chi; dipendenze vietate>`
+ 58 
+ 
+- **Punti di ingresso**: `<file/classi da cui partire per capire il sistema>`
+ 59 
+ 
+- **Dove vive lo stato**: `<DB, cache, code, file system>`
+ 60 
+ 
+- **Integrazioni esterne**: `<servizi terzi e dove sono incapsulati>`
+ 61 
+ 
+ 62 
+ 
+### Decisioni non ovvie
+ 63 
+ 
+- `<scelta X>` perché `<motivo>` — non "semplificare" tornando all'approccio standard.
+ 64 
+ 
+- `<scelta Y>` è un vincolo imposto da `<sistema esterno / legacy>`.
+ 65 
+ 
+ 66 
+ 
+---
+ 67 
+ 
+ 68 
+ 
+## 4. Convenzioni di codice
+ 69 
+ 
+ 70 
+ 
+- **Stile**: applicato da `<formatter>`; non discutere di formattazione, esegui il comando.
+ 71 
+ 
+- **Naming**: `<convenzioni per file, classi, funzioni, test>`
+ 72 
+ 
+- **Gestione errori**: `<eccezioni tipizzate | Result/Either | codici>` — mai catturare l'errore generico e ignorarlo.
+ 73 
+ 
+- **Logging**: `<libreria e livelli>`; niente `print`/`console.log` nel codice finale.
+ 74 
+ 
+- **Immutabilità / mutabilità**: `<preferenza>`
+ 75 
+ 
+- **Async / concorrenza**: `<modello adottato>`
+ 76 
+ 
+- **Commenti**: solo per il *perché*, mai per il *cosa*. Niente commenti che descrivono la modifica appena fatta.
+ 77 
+ 
+- **Dipendenze nuove**: chiedi conferma prima di aggiungerne una.
+ 78 
+ 
+ 79 
+ 
+---
+ 80 
+ 
+ 81 
+ 
+## 5. Test
+ 82 
+ 
+ 83 
+ 
+- **Framework**: `<nome>`
+ 84 
+ 
+- **Dove stanno**: `<path>`
+ 85 
+ 
+- **Naming dei test**: `<convenzione>`
+ 86 
+ 
+- **Strategia**: `<es. unit sul dominio, integration sui bordi, contract verso l'esterno>`
+ 87 
+ 
+- **Cosa mockare**: `<solo i confini I/O? il DB reale via container?>`
+ 88 
+ 
+- **Fixtures / factory**: `<dove sono e come si usano>`
+ 89 
+ 
+- **Coverage minima**: `<valore o "non applicata">`
+ 90 
+ 
+ 91 
+ 
+Regole:
+ 92 
+ 
+- Ogni bugfix parte da un test che fallisce.
+ 93 
+ 
+- Non modificare un test per farlo passare, a meno che il test stesso sia sbagliato: in quel caso spiegami perché.
+ 94 
+ 
+- Test deterministici: niente `sleep` arbitrari, niente dipendenza dall'ordine di esecuzione.
+ 95 
+ 
+ 96 
+ 
+---
+ 97 
+ 
+ 98 
+ 
+## 6. Workflow Git
+ 99 
+ 
+ 100 
+ 
+- **Branch di base**: `<main | develop>`
+ 101 
+ 
+- **Naming branch**: `<es. tipo/descrizione-breve>`
+ 102 
+ 
+- **Formato commit**: `<es. Conventional Commits>`
+ 103 
+ 
+- **Commit**: non committare se non te lo chiedo esplicitamente.
+ 104 
+ 
+- **Mai committare**: segreti, file di ambiente, artefatti di build, file di configurazione dell'IDE.
+ 105 
+ 
+- **Pre-commit hooks**: `<presenti? cosa eseguono?>`
+ 106 
+ 
+ 107 
+ 
+---
+ 108 
+ 
+ 109 
+ 
+## 7. Ambiente e configurazione
+ 110 
+ 
+ 111 
+ 
+- **Variabili d'ambiente**: definite in `<file>`; il template è `<file di esempio>`.
+ 112 
+ 
+- **Segreti**: `<dove stanno / come si ottengono>` — non stamparli, non inserirli nel codice, non chiedermeli in chiaro.
+ 113 
+ 
+- **Profili / ambienti**: `<local | staging | prod>` e cosa cambia tra loro.
+ 114 
+ 
+- **Comandi distruttivi**: `<lista>` — non eseguirli mai senza mia conferma esplicita.
+ 115 
+ 
+ 116 
+ 
+---
+ 117 
+ 
+ 118 
+ 
+## 8. Aree sensibili
+ 119 
+ 
+ 120 
+ 
+> File e zone dove un errore costa caro. Modificale solo su richiesta esplicita.
+ 121 
+ 
+ 122 
+ 
+- `<path>` — `<perché è delicato>`
+ 123 
+ 
+- `<path>` — generato automaticamente da `<comando>`: non editare a mano.
+ 124 
+ 
+- `<path>` — codice legacy: non rifattorizzare "di passaggio".
+ 125 
+ 
+ 126 
+ 
+---
+ 127 
+ 
+ 128 
+ 
+## 9. Modo di lavorare
+ 129 
+ 
+ 130 
+ 
+- **Prima di modifiche non banali**: proponi un piano breve e aspetta conferma.
+ 131 
+ 
+- **Ricerca prima della scrittura**: cerca pattern già esistenti nel repo e replicali invece di introdurre uno stile nuovo.
+ 132 
+ 
+- **Portata minima**: cambia solo ciò che serve al task. Nessun refactor opportunistico, nessuna riscrittura di file non toccati dal task.
+ 133 
+ 
+- **Se sei bloccato o incerto**: fermati e chiedi, non tirare a indovinare né inventare API.
+ 134 
+ 
+- **Se una mia richiesta è sbagliata o incoerente col codice**: dimmelo prima di eseguirla.
+ 135 
+ 
+- **Verifica**: dopo ogni modifica esegui i comandi della sezione 2 e riporta l'esito reale, non presunto.
+ 136 
+ 
+- **Risposte**: sintetiche, in `<italiano | inglese>`. Niente riepiloghi lunghi di ciò che hai fatto se il diff è già chiaro.
+ 137 
+ 
+ 138 
+ 
+---
+ 139 
+ 
+ 140 
+ 
+## 10. Trappole note
+ 141 
+ 
+ 142 
+ 
+> Sezione da alimentare nel tempo: ogni volta che il modello sbaglia in modo ripetibile, aggiungi una riga qui.
+ 143 
+ 
+ 144 
+ 
+- `<sintomo>` → `<causa reale>` → `<cosa fare>`
+ 145 
+ 
+- `<comando che sembra giusto ma non lo è>` → usa invece `<comando corretto>`
+ 146 
+ 
+ 147 
+ 
+---
+ 148 
+ 
+ 149 
+ 
+## 11. Riferimenti
+ 150 
+ 
+ 151 
+ 
+- Documentazione interna: `<path o link>`
+ 152 
+ 
+- ADR / decisioni architetturali: `<path>`
+ 153 
+ 
+- Runbook / troubleshooting: `<path>`
+ 154 
+ 
+- Contratti API / schemi: `<path>`
+ 155 
+ 
+ 156 
+ 
+---
+ 157 
+ 
+ 158 
+ 
+### Note di manutenzione del file
+ 159 
+ 
+- Rileggilo ogni volta che il progetto cambia struttura: un `CLAUDE.md` obsoleto è peggio dell'assenza del file.
+ 160 
+ 
+- Se il file supera le ~200 righe, sposta il dettaglio in documenti separati e lasciane qui solo il link.
+ 161 
+ 
+- File `CLAUDE.md` in sottocartelle sovrascrivono/integrano questo per i moduli specifici.
+ 162 
+ 
+- Aggiungi un `CLAUDE.local.md` (in gitignore) per le tue preferenze personali non condivise col team.
+ 163 
+ 

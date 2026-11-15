@@ -1,13 +1,15 @@
 ---
 name: issue-branches
-description: Fetch the open issues of the current git repo (GitHub or GitLab), and for each one create a local branch `issue/<n>-<slug>` containing an `ISSUE-<n>.md` file in the repo root that explains the issue and proposes how to fix it, based on an analysis of the code. Does NOT write the fix itself. Use when the user asks to turn issues into branches, prepare issue branches, triage/plan issues per branch, or invokes /issue-branches.
+description: Fetches the open issues of the current git repo (GitHub or GitLab) and, for each one, creates a local branch `issue/N-slug` containing an `ISSUE-N.md` file with the issue's full content (description, comments, metadata), ready to be planned with the planning-tasks skill. Does not analyze the code, plan, or fix anything. Use when the user asks to turn issues into branches, prepare issue branches, pull issues locally, or invokes /issue-branches.
 ---
 
 # Issue branches
 
-Turn every (filtered) open issue of the current repository into a dedicated local branch holding a single analysis file, so the fix can be attempted later by checking out the branch and reading the file.
+Turn every (filtered) open issue of the current repository into a dedicated local branch holding a single `ISSUE-<n>.md` file with the issue's content, so work can start later by checking out the branch and running the `planning-tasks` skill on that file.
 
-**Hard rule: never write or modify code that fixes the issue.** The only file you create or change on each branch is `ISSUE-<n>.md`. Reading code to analyze it is expected; editing it is not.
+**Hard rules:**
+- The only file you create on each branch is `ISSUE-<n>.md`. Never modify code.
+- Do not analyze the code, propose fixes, or plan: that is the job of `planning-tasks`. Report the issue content faithfully.
 
 ## 1. Preflight
 
@@ -49,14 +51,14 @@ glab api --paginate "projects/:id/issues/<iid>/notes?per_page=100" | jq '[.[] | 
 ```
 Use `iid` (not `id`) as the issue number on GitLab.
 
-## 4. Plan and confirm
+## 4. Confirm
 
 For each issue compute:
 - **slug**: title lowercased, transliterated to ASCII, non-alphanumerics → `-`, collapsed/trimmed dashes, max 40 chars (cut at a dash boundary). Empty → `issue`.
 - **branch**: `issue/<n>-<slug>`.
 - **skip** if a branch `issue/<n>-*` already exists locally (`git branch --list "issue/<n>-*"`) or on the remote (`git branch -r --list "*/issue/<n>-*"`). Match on the number, not the full name, because titles may have changed.
 
-Show the user a compact table (number, title, branch, new/skip) and the total, then ask for confirmation before creating anything. If there are many issues (>15), mention that each one requires reading code and offer to process only a subset.
+Show the user a compact table (number, title, branch, new/skip) and the total, then ask for confirmation before creating anything.
 
 ## 5. Create the branches (without touching the user's checkout)
 
@@ -69,29 +71,17 @@ git worktree add --detach "$WT" <base>
 
 For each non-skipped issue, in order:
 1. `git -C "$WT" checkout -q --detach <base>` then `git -C "$WT" checkout -q -b issue/<n>-<slug>`.
-2. Analyze (section 6) by reading files **inside `$WT`** (it holds the base-branch code).
-3. Write `$WT/ISSUE-<n>.md` (section 7).
-4. `git -C "$WT" add ISSUE-<n>.md && git -C "$WT" commit -q -m "docs: analysis and fix proposal for issue #<n>"`.
-5. Verify the commit touched only that file: `git -C "$WT" show --stat --format= HEAD`.
+2. Write `$WT/ISSUE-<n>.md` (section 6).
+3. `git -C "$WT" add ISSUE-<n>.md && git -C "$WT" commit -q -m "docs: add issue #<n> description"`.
+4. Verify the commit touched only that file: `git -C "$WT" show --stat --format= HEAD`.
 
 If an issue fails (API error, etc.), report it, delete the half-made branch if it has no commit, and continue with the next one.
 
 At the end, always clean up: `git worktree remove --force "$WT"` (and `git worktree prune`).
 
-## 6. Analysis (read-only)
+## 6. `ISSUE-<n>.md` template
 
-For each issue, use the issue text and comments to locate the relevant code:
-- grep for error messages, identifiers, file names, UI strings, and keywords from the issue;
-- read the most relevant files/functions; follow calls as far as needed to understand the cause;
-- check recent history if useful (`git -C "$WT" log --oneline -n 20 -- <file>`).
-
-Form a hypothesis of the root cause and a concrete plan. Mark clearly what is verified (you read the code) vs. what is a guess. If the issue is unclear, a feature request, or a question, say so and adapt the proposal (e.g. design options, questions for the reporter). Do not run the app, the tests, or any build that modifies files.
-
-For many issues, you may run the analyses of independent issues in parallel with subagents, each given the worktree path, the issue data and the file template, and instructed to only read code and return the file content; you then write and commit the files yourself, one at a time.
-
-## 7. `ISSUE-<n>.md` template
-
-Always write in **English**, regardless of the issue's language (translate quoted content as a summary; keep the original link).
+Keep the issue's original language and wording: this file is the requirement, not an interpretation. Do not add analysis, causes, or proposed fixes. Keep images and attachments as links; do not download them.
 
 ```markdown
 # Issue #<n>: <title>
@@ -101,42 +91,20 @@ Always write in **English**, regardless of the issue's language (translate quote
 - **Author:** <author> · **Opened:** <YYYY-MM-DD>
 - **Labels:** <labels or "none"> · **Assignees:** <or "none"> · **Milestone:** <or "none">
 - **Base branch:** <base> @ <short sha>
-- **Analysis date:** <YYYY-MM-DD>
+- **Fetched:** <YYYY-MM-DD>
 
-## Summary
-What the issue is about, in a few sentences, including relevant points from the comments.
+## Description
+<issue body, verbatim>
 
-## Expected vs actual behavior
-(For bugs. For features: the requested behavior and motivation.)
+## Comments
+### <author> — <YYYY-MM-DD>
+<comment body, verbatim>
 
-## Steps to reproduce
-From the issue, or "Not provided" plus a suggested way to reproduce.
-
-## Relevant code
-- `path/to/file.ext:LINE` — why it matters
-- ...
-
-## Root cause analysis
-What is most likely causing it. Label each claim as **Verified** (seen in the code) or **Hypothesis**.
-
-## Proposed fix
-Numbered steps describing what to change and where, in prose. Small illustrative pseudo-snippets are fine only to clarify an idea; do not write the actual implementation.
-
-## Alternatives considered
-Other approaches and trade-offs (optional if trivial).
-
-## Testing plan
-How to verify the fix: tests to add/update, manual checks, edge cases.
-
-## Risks and open questions
-Side effects, unknowns, things to ask the reporter.
-
-## Estimated complexity
-Low / Medium / High, with one line of justification.
+(or "No comments.")
 ```
 
-## 8. Wrap-up
+## 7. Wrap-up
 
 1. Print a summary: branches created, skipped (with reason), failed.
 2. Ask the user (AskUserQuestion) whether to push the new branches to the remote: "Don't push" (default) / "Push all new branches". If yes: `git push -u origin <branch>` for each created branch (only those created in this run). Never force-push.
-3. Remind them: to work on an issue later, `git checkout issue/<n>-<slug>` and read `ISSUE-<n>.md`.
+3. Remind them: to work on an issue, `git checkout issue/<n>-<slug>` and ask to plan it (the `planning-tasks` skill reads `ISSUE-<n>.md` and writes `ROADMAP-<n>.md`).

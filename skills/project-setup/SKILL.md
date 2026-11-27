@@ -126,7 +126,10 @@ Categories, none skipped silently:
 5. Architecture rules (module dependency enforcement)
 6. Tests + coverage
 7. SAST
-8. Dependency vulnerability scan (SCA) + licence check
+8. Dependency vulnerability scan (SCA) + licence check, covering **development**
+   dependencies too (dev/test groups, build plugins, pre-commit hooks), CI actions
+   (pinned to a commit SHA) and Docker images (pinned to a digest, scanned): dev tools
+   run code on developers' machines and in CI, so they are attack surface as well
 9. Secrets scan
 10. Container/IaC scan (if there are Dockerfiles or IaC)
 11. Pre-commit hooks (fast checks only: format, lint, secrets)
@@ -188,7 +191,8 @@ has history. Then:
 **Prove the gates.** Run the full check and show it green. Then, for each gate, introduce
 a deliberate violation, run it, **show it failing**, and revert the violation. Examples:
 a badly formatted line, an unused variable, a domain → adapter import, a fake AWS key
-in a file, a dependency with a known CVE, a broken link in `docs/`, an invalid Mermaid block. Report the results as a table: gate → violation
+in a file, a dependency with a known CVE (once as a runtime and once as a **dev**
+dependency, to prove the scan covers both), a broken link in `docs/`, an invalid Mermaid block. Report the results as a table: gate → violation
 used → failed? → back to green?
 
 If CI can't be run from here, say so, and give the exact steps to verify it on the first push.

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "feature-workflow",
+  "version": "0.1.0",
+  "description": "End-to-end feature workflow: spec, plan, TDD per task, quality and security checks, merge request.",
+  "author": { "name": "normalcrazy" },
+  "repository": "https://github.com/NormalCrazy000/claudio_setup",
+  "license": "MIT"
+}

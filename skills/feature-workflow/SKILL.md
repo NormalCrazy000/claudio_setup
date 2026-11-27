@@ -1,0 +1,207 @@
+---
+name: feature-workflow
+description: End-to-end workflow for implementing a new feature like a disciplined engineer - clarify requirements, write a detailed plan split into small tasks, implement each task test-first (TDD red-green-refactor), run code-quality and security checks, then prepare a merge/pull request. Use when the user asks to build, add or implement a feature, user story or ticket, or says "new feature", "nuova feature", "implementa", "sviluppa". Not for one-line fixes, pure refactors or bug hunts (use systematic-debugging).
+license: MIT
+---
+
+# Feature workflow: plan → TDD → checks → merge request
+
+Six phases, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
+user's explicit OK before continuing. Never skip a phase silently. If one doesn't apply,
+say why in one line.
+
+Keep a running state file at `docs/features/<slug>.md` (spec + plan + checklist), so the
+work survives a context reset or a switch of agent. If the harness has a task-list tool,
+mirror the plan's tasks there too.
+
+---
+
+## Phase 0: Orient (no code yet)
+
+1. Read the request, the linked ticket and any spec. Restate the goal in 2–3 sentences.
+2. Explore the codebase: the modules involved, existing patterns for similar features,
+   the test layout and framework, the build tool and its commands (see *Project commands*).
+3. Check the git state: clean working tree, current branch, default/target branch.
+   Create a branch `feature/<ticket>-<short-slug>` (or follow the repo convention).
+4. Ask the questions you need answered, **all at once and numbered**: unclear behaviour,
+   edge cases, error handling, performance or compatibility constraints, rollout (feature
+   flag?), what is explicitly out of scope. Don't ask what the code can tell you.
+
+## Phase 1: Spec ⛔
+
+Write in the state file:
+
+- **Goal**: the user-visible outcome.
+- **Acceptance criteria**: numbered, testable, Given/When/Then where useful. Each one
+  will map to at least one test.
+- **Non-goals**.
+- **Design**: components touched, new types and APIs, data or schema changes, config,
+  backward compatibility, migration.
+- **Security impact**: new inputs, trust boundaries, authn/authz changes, secrets,
+  personal data, new dependencies. "None" is a valid answer, but it has to be stated.
+- **Risks and open questions**.
+
+⛔ Present the spec and wait for approval. Changes requested → update → re-present.
+
+## Phase 2: Plan ⛔
+
+Split the work into **small tasks**: one behaviour each, a few minutes to about half an
+hour, and each leaving the build green. Order them so every task builds on a working
+previous state, starting with the core domain logic and moving out to the adapters
+(DB, messaging, HTTP) and the wiring/config.
+
+For each task:
+
+```
+### T<n>: <behaviour in one line>
+- Covers: AC-<x>
+- Files: <paths to create/modify>
+- Test first: <test class/name + the assertion that must fail now>
+- Implementation notes: <only what isn't obvious>
+- Done when: <command(s) that must pass>
+```
+
+Add a last task **T-final: integration/e2e test** covering the main acceptance path,
+if the project has such tests.
+
+⛔ Present the plan (task list plus estimates of size) and wait for approval.
+
+## Phase 3: Implement, task by task, strictly TDD
+
+For **each** task, in order:
+
+1. **RED**: write the test only. Run it. It must **fail, and for the expected reason**
+   (an assertion, not a compile error in unrelated code and not a wrong setup). Show the
+   failure output. If it passes immediately, the test is wrong or the behaviour already
+   exists. Stop and fix the test.
+2. **GREEN**: write the **minimum** production code that makes it pass. Run the test, then
+   the tests of the touched module. All green, with the output shown.
+3. **REFACTOR**: remove duplication, improve names, apply existing patterns. Re-run and stay
+   green. No new behaviour in this step.
+4. **Commit**: one commit per task, conventional message
+   (`feat(<scope>): <behaviour>`, `test: …`, `refactor: …`). Tick the task in the state file.
+
+Rules:
+- **No production code without a failing test that demands it.** Declared exceptions
+  only: pure config, generated code, trivial wiring. Name the exception when you use it.
+- Tests check behaviour through public APIs, not implementation details. One reason
+  to fail per test. Name tests after the behaviour
+  (`rejectsOrderWhenStockIsInsufficient`).
+- Cover the edge cases from the spec: nulls/empty, limits, errors, concurrency or ordering
+  where relevant (async consumers, retries, idempotency).
+- If a task turns out bigger or different than planned, **stop and re-plan** with the user
+  instead of improvising.
+- Stuck after two attempts on the same failure: stop guessing. Investigate the root cause
+  (read the error, reproduce minimally, check assumptions) and report.
+
+## Phase 4: Code-quality checks
+
+Run on the whole change (`git diff <target>...HEAD`), and fix before moving on:
+
+1. **Full build and full test suite**, not just the touched module.
+2. **Formatter and linters** configured in the repo. Don't introduce new tools without
+   asking.
+3. **Static analysis** if configured (SpotBugs, PMD, Checkstyle, Error Prone, scalafix,
+   WartRemover, detekt, Sonar…).
+4. **Coverage of the new code** if the repo measures it. Every acceptance criterion is
+   mapped to at least one test, and you list the mapping.
+5. **Self-review of the diff** on five axes:
+   - correctness (edge cases, error paths, concurrency, resource cleanup)
+   - readability (names, size of methods, comments explaining why)
+   - design (fits existing patterns, no needless abstraction, no dead code)
+   - performance (N+1 queries, blocking calls on async threads, unbounded memory or queues)
+   - operability (logging, metrics, config, backward compatibility)
+
+   Also remove debug leftovers, TODOs without a ticket, commented-out code, and
+   unrelated changes.
+
+Report the results as a table (check → command → result). Anything not fixed must be
+justified.
+
+## Phase 5: Security checks
+
+Focus on what this diff introduces:
+
+1. **Manual review of the diff**:
+   - input validation at trust boundaries
+   - injection (SQL/JPQL, command, LDAP, path traversal, template, log injection)
+   - unsafe deserialization
+   - authn/authz on new endpoints or handlers
+   - secrets in code or config
+   - personal data or credentials in logs
+   - error messages leaking internals
+   - TLS/crypto misuse
+   - SSRF on outbound calls
+   - resource exhaustion (unbounded input, missing timeouts)
+2. **SAST**, if available in the project or CI (Semgrep, CodeQL, Fortify, Sonar security
+   rules). Run it, or say it will run in CI. Triage each finding: true positive (fix it) or
+   false positive (give the reason). Don't run tools that send code outside without asking.
+3. **Dependencies**: if the change added or bumped any, scan them (OSV-Scanner,
+   OWASP Dependency-Check, `npm audit`, etc.) and check the license.
+4. **Secrets scan** of the branch (gitleaks/trufflehog if installed, otherwise grep
+   the diff for keys, tokens and passwords).
+
+If the related skills are installed, use them (`security-and-hardening`, `differential-review`,
+`semgrep`, `codeql`, `fp-check`, `sca-jvm`, `supply-chain-risk-auditor`).
+
+Report each finding with its severity and how it was resolved.
+
+## Phase 6: Merge request ⛔
+
+1. Update the branch from the target (rebase or merge, following the repo convention)
+   and re-run the full suite.
+2. Optionally squash or clean up the history if the repo prefers it. Ask before rewriting
+   pushed commits.
+3. Write the MR/PR description:
+
+```
+## <type>: <title>   (closes <ticket>)
+
+### What & why
+<2–4 lines>
+
+### Changes
+- <component>: <change>
+
+### Acceptance criteria → tests
+| AC | Test(s) |
+|----|---------|
+
+### Quality & security
+- Build/tests: ✅ <n> tests, <coverage if measured>
+- Lint/static analysis: ✅ / notes
+- Security review: <findings or "no issues">, SAST: <tool/result>, deps: <result>
+
+### Risks / rollout / rollback
+<feature flag, migration order, how to revert>
+
+### Reviewer notes
+<where to look first, known limitations, follow-ups (ticket links)>
+```
+
+⛔ Show the description and the exact commands, then wait for OK. After approval,
+push and open the MR/PR (`gh pr create`, `glab mr create` or the provider's UI).
+**Never merge it yourself, never force-push a shared branch, never push to the target
+branch directly.**
+
+---
+
+## Completion rule
+
+Never say "done", "works" or "passes" without showing the command output that proves
+it in this session. At the end, give a short summary: branch, commits, test count,
+check results, MR link, open follow-ups.
+
+## Project commands (detect, don't assume)
+
+| Build | Test (module / all) | Format / lint |
+|---|---|---|
+| Maven | `mvn -q -pl <mod> test` / `mvn -q verify` | `mvn spotless:check`, `checkstyle:check` |
+| Gradle | `./gradlew :<mod>:test` / `./gradlew check` | `./gradlew spotlessCheck` |
+| sbt | `sbt "<mod>/testOnly *Spec"` / `sbt test` | `sbt scalafmtCheckAll "scalafixAll --check"` |
+| npm/pnpm | `npm test -- <file>` / `npm test` | `npm run lint` |
+| Python | `pytest <file>` / `pytest` | `ruff check`, `ruff format --check` |
+| Go | `go test ./<pkg>/...` / `go test ./...` | `gofmt -l`, `go vet ./...` |
+
+Prefer the commands documented in the README, Makefile, CI config or CONTRIBUTING over
+this table.

@@ -93,12 +93,12 @@ tools are CI only: prefer a native equivalent when one exists.
 | Dev dependencies + CI supply chain | Point the SCA at the whole lockfile, dev/test groups included (e.g. no `--omit=dev` / `--prod`; pip-audit on the locked dev group too). Pin CI actions to a commit SHA (zizmor or actionlint to check workflows), Docker images to a digest and scan them with Trivy, pre-commit hooks to a revision. |
 | Licences | the ecosystem licence plugin, or OSV-Scanner / Trivy licence scanning, with an allowlist |
 | Pre-commit | native to the stack only: husky + lint-staged (Node), pre-commit via uv (Python), a Gradle/Maven hook plugin or a plain `.git/hooks` script (JVM); fast native checks only |
-| Dependency updates | Renovate or Dependabot (grouped, with automerge only for patch + green CI) |
+| Dependency updates | Renovate or Dependabot, grouped, automerge **off** (Renovate `automerge: false`; Dependabot never merges by itself): every PR waits for the user. Major bumps and new packages labelled `needs-approval` |
 | Editor consistency | `.editorconfig` |
 | Commits (optional) | Conventional Commits + commitlint |
 | SBOM (if required) | CycloneDX plugin for the ecosystem, Syft |
 | Markdown lint | markdownlint-cli2 |
-| Link check | lychee (`--offline` for relative links into docs and code; online links in a scheduled job) |
+| Link check | lychee: `--offline` for relative links into docs and code in every run; online links only in the weekly run of `ci.yml` |
 | Diagrams | Mermaid in Markdown, validated by rendering with mermaid-cli (`mmdc`) |
 | API specs | Redocly CLI or Spectral (OpenAPI), AsyncAPI CLI (`asyncapi validate`) |
 | API docs from code | Dokka (Kotlin), Javadoc, TypeDoc, pdoc/mkdocstrings (Python), `go doc` |
@@ -107,7 +107,19 @@ tools are CI only: prefer a native equivalent when one exists.
 
 Two workflows, always separate:
 
-**`ci.yml`** (build and quality), on every push and pull request, fast to slow, failing early:
+Both use the same triggers, so a pull request runs each workflow once, not twice:
+
+```yaml
+on:
+  push:
+    branches: [main]       # the default branch; branches with a PR run via pull_request
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # weekly, Monday 06:00 UTC
+  workflow_dispatch:       # manual "Run workflow" button / `gh workflow run <file>`
+```
+
+**`ci.yml`** (build and quality), fast to slow, failing early:
 
 1. Setup with cache (dependencies, build cache).
 2. Format check + lint + type check + docs checks (parallel).
@@ -115,25 +127,13 @@ Two workflows, always separate:
 4. Integration tests (containers).
 5. Build artefact / image (+ SBOM). Deploy stages only if they're in scope.
 
-**`security.yml`** (every security gate, in one place), on every push and pull request
-**and** on a weekly schedule, so new CVEs in old dependencies are noticed even when
-nobody touches the code, plus a manual trigger. It doesn't rebuild or retest the
-project. Triggers:
+On the weekly schedule `ci.yml` runs only the online link check (the other jobs have
+`if: github.event_name != 'schedule'`), so external links that broke are noticed
+without rebuilding the project.
 
-```yaml
-on:
-  push:
-  pull_request:
-  schedule:
-    - cron: "0 6 * * 1"   # weekly, Monday 06:00 UTC
-  workflow_dispatch:       # manual "Run workflow" button / `gh workflow run security.yml`
-```
-
-The schedule only runs from the default branch, and GitHub disables it on public repos
-after 60 days without activity: say so in `AGENTS.md`, with how to check it
-(`gh workflow list`, `gh run list --workflow security.yml --event schedule`).
-
-Jobs in parallel:
+**`security.yml`** (every security gate, in one place). Its weekly run notices new CVEs
+in old dependencies even when nobody touches the code. It doesn't rebuild or retest the
+project. Jobs in parallel:
 
 - SAST (Semgrep, CodeQL…)
 - SCA of runtime **and** development dependencies, plus licence check: the native
@@ -143,11 +143,35 @@ Jobs in parallel:
 - container/IaC scan (Trivy, hadolint, Checkov) if there are Dockerfiles or IaC
 - workflow and action check (zizmor/actionlint: actions pinned to a SHA, least
   `permissions`)
+- a last job, only on the schedule and only if another job failed, that opens an issue:
 
-On GitHub they are `.github/workflows/ci.yml` and `.github/workflows/security.yml`. On
-other providers use the equivalent: for GitLab, `.gitlab/ci/security.yml` included from
-`.gitlab-ci.yml`, with a weekly pipeline schedule.
+```yaml
+  report:
+    needs: [sast, sca, secrets]          # every other job of the workflow
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - run: gh issue create --repo "$GITHUB_REPOSITORY" --label security
+          --title "Weekly security scan failed ($(date -u +%F))"
+          --body "See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+```
+
+(`ci.yml` gets the same job for the weekly link check, with label `docs`. Create both
+labels once during setup: `gh issue create` fails on a label that doesn't exist.)
 
 Every job that's a gate, in both workflows, blocks the merge: make it a required check on
-the default branch. A failure of the weekly run opens an issue or notifies the team, it
-doesn't wait for the next push.
+the default branch. The schedule only runs from the default branch, and GitHub disables
+it on public repos after 60 days without activity: say so in `AGENTS.md`, with how to
+check it (`gh workflow list`, `gh run list --workflow security.yml --event schedule`).
+
+**GitLab.** The same two pipelines: `.gitlab-ci.yml` includes `.gitlab/ci/security.yml`,
+and the jobs use `rules:` on `$CI_PIPELINE_SOURCE` (`push`, `merge_request_event`,
+`schedule`, `web`) instead of `on:`. The weekly schedule is **not** in the YAML: it's
+created in the project's *Build → Pipeline schedules* page, or with
+`glab schedule create --cron "0 6 * * 1" --ref main --description weekly`; give the user
+that step and check it with `glab schedule list`. The failure issue is created with
+`glab issue create` and a project access token with the `api` scope.

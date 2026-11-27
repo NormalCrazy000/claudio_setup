@@ -12,6 +12,13 @@ that specific library. This covers everything that is downloaded from outside th
 Not covered: the language's standard library, and the build tool or package manager the
 user already approved as a technology decision (those were decided in an ADR).
 
+**Nothing is ever merged automatically**, by any skill or bot. Renovate/Dependabot only
+open pull requests (automerge off); the user reviews and merges each one. A patch or
+minor bump of an already approved dependency needs no card: the PR is the request. A
+**major** bump or a **new** package needs the card and the yes like any other: the bot
+labels those PRs `needs-approval`. Bot PRs don't need to touch `docs/dependencies.md`,
+which lists no versions.
+
 ## Where it runs: local + CI, or CI only
 
 The user's machine stays clean: nothing global, no Docker, no extra services just to run

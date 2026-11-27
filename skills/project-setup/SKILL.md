@@ -137,13 +137,16 @@ Categories, none skipped silently:
 6. Tests + coverage
 7. SAST
 8. Dependency vulnerability scan (SCA) + licence check, **development** dependencies,
-   CI actions and images included
+   CI actions and images included. Agree the **allowed licences** with the user here:
+   they go in the licence tool's config and at the top of `docs/dependencies.md`
 9. Secrets scan
 10. Container/IaC scan (if there are Dockerfiles or IaC)
 11. Pre-commit hooks: fast native checks only (format, lint)
 12. CI pipeline: `ci.yml` (build, lint, tests, docs) and a separate `security.yml`
-    (every security gate, on push/PR, weekly and by hand), what blocks a merge
-13. Dependency updates (Renovate or Dependabot)
+    (every security gate), both on push to the default branch, PR, weekly and by hand;
+    a failed weekly run opens an issue; what blocks a merge
+13. Dependency updates (Renovate or Dependabot): pull requests only, **never merged
+    automatically**; major bumps and new packages labelled `needs-approval`
 14. Documentation checks: Markdown lint, link check (including relative links into the
     code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs, and the
     **doc-comment lint** in the language's official format, with the official generator
@@ -209,11 +212,15 @@ has history. Then:
 **Prove the gates.** Run the full local check and show it green. Then, for each gate,
 introduce a deliberate violation, run it, **show it failing**, and revert the violation.
 Native gates are proven locally; CI-only gates on a CI run of a throwaway branch carrying
-the violations (ask before pushing it). Examples: a badly formatted line, an unused
-variable, a domain → adapter import, a fake AWS key in a file, a dependency with a known
-CVE (once as a runtime and once as a **dev** dependency, to prove the scan covers both),
-a broken link in `docs/`, an invalid Mermaid block. Report the results as a table:
-gate → violation used → failed? → back to green?
+the violations (ask before pushing it), then delete that branch locally and on the
+remote. Examples: a badly formatted line, an unused variable, a domain → adapter import,
+a dependency with a known CVE (once as a runtime and once as a **dev** dependency, to
+prove the scan covers both), a broken link in `docs/`, an invalid Mermaid block. For the
+secrets gate use a random high-entropy value with no provider format (e.g.
+`api_key = "<32 random characters>"`, caught by gitleaks' generic rule), never a
+provider-shaped key such as an AWS one: the host's push protection would block the push
+or raise an alert. Report the results as a table: gate → violation used → failed? →
+back to green?
 
 Prove the security workflow's own triggers too: once it's on the default branch, start
 it by hand (`gh workflow run security.yml`, ask before running it) and show the run

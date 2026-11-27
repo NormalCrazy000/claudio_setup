@@ -1,0 +1,15 @@
+{
+  "name": "claudio-setup",
+  "description": "Personal Claude Code plugins.",
+  "owner": {
+    "name": "normalcrazy"
+  },
+  "plugins": [
+    {
+      "name": "feature-workflow",
+      "source": "./",
+      "description": "End-to-end feature workflow: spec, plan, TDD per task, quality and security checks, merge request.",
+      "version": "0.1.0"
+    }
+  ]
+}

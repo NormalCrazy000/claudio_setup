@@ -35,6 +35,11 @@ say why in one line.
   registry, `gh release list`) and pin it.
 - Prefer few, well-known tools with little overlap over many. Every tool has to earn its place.
 - Never run tools that upload code to a third party without asking.
+- **No external library without an explicit yes.** Before installing or using any
+  framework, library, dev tool, build plugin, pre-commit hook, CI action or image,
+  present its description card and ask the user, one decision per library, following
+  [references/library-approval.md](references/library-approval.md). Approving a phase
+  or a table is not approval of the libraries in it. No answer means no.
 
 ---
 
@@ -80,7 +85,10 @@ stack if any:
 Write one ADR per decision. Small coupled choices can share an ADR.
 
 ⛔ Present a summary table (decision → choice → main reason) with links to the ADRs and
-wait for approval.
+wait for approval. Then, for every external library among the choices (framework, ORM,
+SDK, auth library…), present its [library card](references/library-approval.md) and ask
+explicitly whether to install and use it. A refused library goes back to the options:
+update the ADR with the alternative and ask again.
 
 ## Phase 3: Architecture and structure ⛔
 
@@ -133,17 +141,23 @@ Categories, none skipped silently:
 In an existing repo with many legacy violations, use a **baseline** (fail only on new
 issues) instead of a mass reformat or mass fix, and say so in an ADR.
 
-⛔ Present the table and wait for approval.
+⛔ Present the table and wait for approval. Then present a
+[library card](references/library-approval.md) for every tool in it and ask, tool by
+tool, whether to install it. For a refused tool, offer the alternative or leave the
+category uncovered: write it in the table as *not covered (user's choice)* and later under
+*Later* in `TODO.md`.
 
 ## Phase 5: Scaffold the walking skeleton
 
 Create a branch (`chore/project-setup` or follow the repo convention) if the repo already
 has history. Then:
 
-1. Build files, the module structure from Phase 3 (empty modules, plus package or
+1. Build files with the dependencies approved in Phase 2, the module structure from Phase 3 (empty modules, plus package or
    namespace markers), `.gitignore`, `.editorconfig`, a pinned toolchain version
    (`.tool-versions`, `.nvmrc`, Gradle/Maven wrapper, `go.mod`, `pyproject.toml`…).
-2. **Install every tool from Phase 4 into the project**, never globally: a pinned dev
+2. **Install every tool approved in Phase 4 into the project**, and only those, at the
+   approved version. Anything extra that turns out to be needed (a peer dependency, a
+   plugin, a CI action) gets its own card and question first. Never globally: a pinned dev
    dependency or build plugin (Gradle/Maven plugin, `devDependencies`, uv dev group,
    `go.mod` tool directive or pinned `go run`, pre-commit hook revision…), plus its
    config file and a command in `AGENTS.md`. Follow the tool's official install docs and

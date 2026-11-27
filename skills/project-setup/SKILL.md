@@ -123,7 +123,10 @@ Categories, none skipped silently:
 12. CI pipeline: stages, order, caching, what blocks a merge
 13. Dependency updates (Renovate or Dependabot)
 14. Documentation checks: Markdown lint, link check (including relative links into the
-    code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs
+    code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs, and
+    **doc-comment lint** in the language's official format (Javadoc doclint, detekt
+    undocumented rules, ruff `D`, eslint-plugin-jsdoc/tsdoc, revive `exported`, rustdoc
+    `missing_docs`…) with the official generator running in CI
 
 In an existing repo with many legacy violations, use a **baseline** (fail only on new
 issues) instead of a mass reformat or mass fix, and say so in an ADR.
@@ -138,7 +141,14 @@ has history. Then:
 1. Build files, the module structure from Phase 3 (empty modules, plus package or
    namespace markers), `.gitignore`, `.editorconfig`, a pinned toolchain version
    (`.tool-versions`, `.nvmrc`, Gradle/Maven wrapper, `go.mod`, `pyproject.toml`…).
-2. Config files for every tool from Phase 4.
+2. **Install every tool from Phase 4 into the project**, never globally: a pinned dev
+   dependency or build plugin (Gradle/Maven plugin, `devDependencies`, uv dev group,
+   `go.mod` tool directive or pinned `go run`, pre-commit hook revision…), plus its
+   config file and a command in `AGENTS.md`. Follow the tool's official install docs and
+   verify the current version: the toolchain reference says which tool, not how it's
+   currently installed.
+   Standalone binaries used only in CI (gitleaks, lychee, Trivy…) go in the CI file as a
+   pinned action or image, and in `AGENTS.md` with the way to run them locally.
 3. The **walking skeleton**: the smallest end-to-end path (an app that starts plus a
    health/version endpoint or command) with one unit test and one integration test.
 4. The architecture-rule test encoding the Phase 3 dependency rules.

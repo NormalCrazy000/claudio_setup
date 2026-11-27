@@ -30,11 +30,20 @@ correctly, for users, developers and operators.
    instead of working around them.
 3. Explore the codebase: the modules involved, existing patterns for similar features,
    the test layout and framework, the build tool and its commands (see *Project commands*).
-4. Check the git state: clean working tree, current branch, default/target branch.
+4. **Check the gates this workflow relies on**: formatter, linter, static analysis,
+   doc-comment lint, docs checks (Markdown lint, link check, Mermaid), SAST, dependency
+   and secrets scan. For each one, find whether the project has it and the command
+   that runs it. Never skip a missing gate silently: list the missing ones in the
+   questions below and offer three options: add it now (as a pinned dev dependency
+   or build plugin, see [references/code-docs.md](references/code-docs.md) for the
+   doc-comment lint), run `project-setup` to complete the toolchain, or go on without
+   it (then the check is done by hand in Phases 4–6 and noted in the MR).
+5. Check the git state: clean working tree, current branch, default/target branch.
    Create a branch `feature/<ticket>-<short-slug>` (or follow the repo convention).
-5. Ask the questions you need answered, **all at once and numbered**: unclear behaviour,
+6. Ask the questions you need answered, **all at once and numbered**: unclear behaviour,
    edge cases, error handling, performance or compatibility constraints, rollout (feature
-   flag?), what is explicitly out of scope. Don't ask what the code can tell you.
+   flag?), what is explicitly out of scope, and the missing gates from step 4. Don't ask
+   what the code can tell you.
 
 ## Phase 1: Spec ⛔
 
@@ -90,8 +99,14 @@ For **each** task, in order:
    the tests of the touched module. All green, with the output shown.
 3. **REFACTOR**: remove duplication, improve names, apply existing patterns. Re-run and stay
    green. No new behaviour in this step.
-4. **Commit**: one commit per task, conventional message
-   (`feat(<scope>): <behaviour>`, `test: …`, `refactor: …`). Tick the task in the state file.
+4. **DOCUMENT**: now that the code is stable, write or update the doc comments of every
+   type, function and method the task added or changed, in the **language's official
+   format** (Javadoc, KDoc, docstrings, TSDoc…, see
+   [references/code-docs.md](references/code-docs.md)). Re-run the doc-comment lint if the
+   project has one.
+5. **Commit**: one commit per task, conventional message
+   (`feat(<scope>): <behaviour>`, `test: …`, `refactor: …`), code and its doc comments
+   together. Tick the task in the state file.
 
 Rules:
 - **No production code without a failing test that demands it.** Declared exceptions
@@ -101,6 +116,18 @@ Rules:
   (`rejectsOrderWhenStockIsInsufficient`).
 - Cover the edge cases from the spec: nulls/empty, limits, errors, concurrency or ordering
   where relevant (async consumers, retries, idempotency).
+- **No undocumented production code.** Someone reading a single method must understand
+  what it does without reading its body or its callers:
+  - public/exported API: a summary, plus every parameter, the return value, the errors
+    or exceptions it throws, side effects, thread safety where relevant, and an example
+    when the usage isn't obvious
+  - internal and private functions: at least the summary, and the why behind any
+    non-obvious choice
+  - skip only trivial accessors, overrides that inherit the parent's doc, and tests
+    (the test name describes the behaviour)
+
+  The doc describes the **contract and the intent**, not the implementation line by line.
+  If the code changes, its doc changes in the same commit.
 - If a task turns out bigger or different than planned, **stop and re-plan** with the user
   instead of improvising.
 - Stuck after two attempts on the same failure: stop guessing. Investigate the root cause
@@ -117,7 +144,12 @@ Run on the whole change (`git diff <target>...HEAD`), and fix before moving on:
    WartRemover, detekt, Sonar…).
 4. **Coverage of the new code** if the repo measures it. Every acceptance criterion is
    mapped to at least one test, and you list the mapping.
-5. **Self-review of the diff** on five axes:
+5. **Doc comments**: run the doc-comment lint and the official doc generator if the
+   project has them (`javadoc -Xdoclint`, Dokka, `cargo doc`, TypeDoc…, see
+   [references/code-docs.md](references/code-docs.md)). Then check by hand that every
+   new or changed type and function in the diff is documented and that the docs still
+   match the code (parameters, return values, exceptions).
+6. **Self-review of the diff** on five axes:
    - correctness (edge cases, error paths, concurrency, resource cleanup)
    - readability (names, size of methods, comments explaining why)
    - design (fits existing patterns, no needless abstraction, no dead code)
@@ -178,8 +210,9 @@ the minimum needed for this feature (its page and the `docs/README.md` index) an
    - `overview.md`: the feature map and the glossary
    - `docs/README.md`: the index
    - a new ADR in `docs/adr/` if a significant decision was taken
-3. **Code docs**: doc comments (KDoc, Javadoc, JSDoc/TSDoc, docstrings, Go doc) on new or
-   changed **public** APIs, explaining the contract and the why, not restating the code.
+3. **Code docs**: already written task by task in Phase 3 and checked in Phase 4. Here,
+   link the main documented types from the feature page's code map, so the page and the
+   code doc point to each other.
 4. **Diagrams** in Mermaid inside the Markdown. Update the existing ones instead of adding
    near-duplicates, and keep each diagram to one question (who calls what, in what
    order, which states).

@@ -1,0 +1,108 @@
+# Toolchain by ecosystem
+
+Starting points, not mandates. Prefer what the repo or the team already uses. Check current
+versions and whether the project is still maintained before adopting.
+
+## Contents
+- JVM: Java
+- JVM: Kotlin
+- Scala
+- TypeScript / JavaScript (incl. Svelte, React)
+- Python
+- Go
+- Cross-cutting (any stack)
+- CI pipeline shape
+
+## JVM: Java
+
+| Category | Tools |
+|---|---|
+| Build | Gradle (Kotlin DSL) + wrapper, or Maven + wrapper |
+| Format | Spotless + google-java-format or palantir-java-format |
+| Lint / bug patterns | Error Prone (+ NullAway), SpotBugs, PMD, Checkstyle (pick, don't stack all) |
+| Security static | SpotBugs + Find Security Bugs, Semgrep |
+| Architecture rules | ArchUnit |
+| Tests / coverage | JUnit 5, AssertJ, Testcontainers / JaCoCo |
+| SCA | OWASP Dependency-Check, OSV-Scanner |
+
+## JVM: Kotlin
+
+| Category | Tools |
+|---|---|
+| Format | ktlint or ktfmt (via Spotless or the Gradle plugin) |
+| Lint / static | detekt (+ formatting rules if not using ktlint), compiler `allWarningsAsErrors` |
+| Architecture rules | Konsist or ArchUnit |
+| Tests / coverage | JUnit 5 or Kotest, MockK, Testcontainers / Kover |
+| Android extras | Android Lint, Gradle version catalog |
+| SCA | OSV-Scanner, OWASP Dependency-Check |
+
+## Scala
+
+| Category | Tools |
+|---|---|
+| Format | scalafmt |
+| Lint / static | scalafix, WartRemover, `-Werror` and the recommended `-W` flags (sbt-tpolecat) |
+| Tests / coverage | MUnit or ScalaTest, Testcontainers-scala / scoverage |
+| SCA | sbt-dependency-check, OSV-Scanner |
+
+## TypeScript / JavaScript
+
+| Category | Tools |
+|---|---|
+| Package manager | pnpm or npm with lockfile, pinned Node via `.nvmrc` / `engines` |
+| Format + lint | Prettier + ESLint (typescript-eslint), or Biome alone |
+| Types | `tsc --noEmit` with `strict: true`. Svelte: `svelte-check`. |
+| Framework lint | eslint-plugin-svelte, eslint-plugin-react-hooks, … |
+| Dead code / deps | knip |
+| Architecture rules | dependency-cruiser (or eslint-plugin-boundaries) |
+| Tests / coverage | Vitest (+ Testing Library), Playwright for e2e / v8 coverage |
+| SCA | `pnpm audit` / `npm audit`, OSV-Scanner |
+
+## Python
+
+| Category | Tools |
+|---|---|
+| Project / env | uv with `pyproject.toml` and lockfile, pinned Python |
+| Format + lint | ruff format + ruff check (enable `S` rules for bandit-style checks) |
+| Types | mypy `--strict` or pyright |
+| Architecture rules | import-linter |
+| Tests / coverage | pytest, testcontainers-python / pytest-cov |
+| SCA | pip-audit, OSV-Scanner |
+
+## Go
+
+| Category | Tools |
+|---|---|
+| Format | gofmt (or gofumpt), goimports |
+| Lint / static | go vet, golangci-lint (with staticcheck, gosec, errcheck, revive…) |
+| Architecture rules | depguard via golangci-lint, `internal/` packages |
+| Tests / coverage | `go test -race -cover`, testcontainers-go |
+| SCA | govulncheck, OSV-Scanner |
+
+## Cross-cutting (any stack)
+
+| Category | Tools |
+|---|---|
+| SAST | Semgrep (local, rules in repo), CodeQL (GitHub). Sonar if the org already has it. |
+| Secrets | gitleaks (pre-commit + CI), trufflehog |
+| Containers / IaC | Trivy (images, filesystem, IaC), hadolint for Dockerfiles, Checkov |
+| Licences | the ecosystem licence plugin, or OSV-Scanner / Trivy licence scanning, with an allowlist |
+| Pre-commit | pre-commit, lefthook or husky + lint-staged (fast checks only) |
+| Dependency updates | Renovate or Dependabot (grouped, with automerge only for patch + green CI) |
+| Editor consistency | `.editorconfig` |
+| Commits (optional) | Conventional Commits + commitlint |
+| SBOM (if required) | CycloneDX plugin for the ecosystem, Syft |
+
+## CI pipeline shape
+
+Fast to slow, failing early:
+
+1. Setup with cache (dependencies, build cache).
+2. Format check + lint + type check (parallel).
+3. Unit tests + architecture-rule tests + coverage.
+4. Integration tests (containers).
+5. Security: SAST, SCA, secrets, container/IaC scan (parallel with 3–4 when possible).
+6. Build artefact / image (+ SBOM). Deploy stages only if they're in scope.
+
+Every step that's a gate blocks the merge: make it a required check on the default branch.
+Scheduled run (e.g. weekly) of the SCA scan, so new CVEs in old dependencies are noticed.

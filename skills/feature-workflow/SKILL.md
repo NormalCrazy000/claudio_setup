@@ -19,11 +19,16 @@ mirror the plan's tasks there too.
 ## Phase 0: Orient (no code yet)
 
 1. Read the request, the linked ticket and any spec. Restate the goal in 2–3 sentences.
-2. Explore the codebase: the modules involved, existing patterns for similar features,
+2. Read the project's frame if it exists (it's produced by `project-setup`):
+   `AGENTS.md`/`CLAUDE.md` for the commands, `docs/architecture.md` for modules,
+   dependency rules, conventions and testing strategy, and `docs/adr/` for past decisions.
+   Follow them. If the feature conflicts with them, raise it in the spec (new ADR)
+   instead of working around them.
+3. Explore the codebase: the modules involved, existing patterns for similar features,
    the test layout and framework, the build tool and its commands (see *Project commands*).
-3. Check the git state: clean working tree, current branch, default/target branch.
+4. Check the git state: clean working tree, current branch, default/target branch.
    Create a branch `feature/<ticket>-<short-slug>` (or follow the repo convention).
-4. Ask the questions you need answered, **all at once and numbered**: unclear behaviour,
+5. Ask the questions you need answered, **all at once and numbered**: unclear behaviour,
    edge cases, error handling, performance or compatibility constraints, rollout (feature
    flag?), what is explicitly out of scope. Don't ask what the code can tell you.
 

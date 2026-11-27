@@ -22,7 +22,8 @@ correctly, for users, developers and operators.
 
 ## Phase 0: Orient (no code yet)
 
-1. Read the request, the linked ticket and any spec. Restate the goal in 2–3 sentences.
+1. Read the request, the linked ticket and any spec. If the project has a `TODO.md` and
+   the feature comes from one of its items, note which one. Restate the goal in 2–3 sentences.
 2. Read the project's frame if it exists (it's produced by `project-setup`):
    `AGENTS.md`/`CLAUDE.md` for the commands, `docs/architecture.md` for modules,
    dependency rules, conventions and testing strategy, and `docs/adr/` for past decisions.
@@ -156,8 +157,8 @@ Run on the whole change (`git diff <target>...HEAD`), and fix before moving on:
    - performance (N+1 queries, blocking calls on async threads, unbounded memory or queues)
    - operability (logging, metrics, config, backward compatibility)
 
-   Also remove debug leftovers, TODOs without a ticket, commented-out code, and
-   unrelated changes.
+   Also remove debug leftovers, commented-out code and unrelated changes. Remove
+   `TODO` comments in the code: move each one to an issue or to `TODO.md`.
 
 Report the results as a table (check → command → result). Anything not fixed must be
 justified.
@@ -220,7 +221,13 @@ the minimum needed for this feature (its page and the `docs/README.md` index) an
    links to code files, Mermaid rendering, API spec lint: see `AGENTS.md`) and show them
    green. If the project doesn't have these checks, at least verify by hand that every
    relative link resolves and every Mermaid block renders, and say so.
-6. Commit: `docs(<scope>): <what>`.
+6. **`TODO.md`** (if the project has one):
+   - remove the item this feature came from
+   - add what came up and was left out under *Later* (wanted) or *Ideas* (to discuss),
+     one line each with a short note: the spec's non-goals worth doing someday, the
+     follow-ups, the known limitations
+   - never remove or rewrite other items without asking
+7. Commit: `docs(<scope>): <what>`.
 
 ## Phase 7: Merge request ⛔
 

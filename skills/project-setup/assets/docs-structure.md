@@ -29,7 +29,7 @@ Drop the folders that don't apply (for example `api/` for a CLI tool), and say s
 
 | File | Audience | Content |
 |---|---|---|
-| `README.md` | everyone | One line per document, plus reading paths: "new user → overview, features", "new developer → overview, architecture, ADRs", "on call → operations" |
+| `README.md` | everyone | One line per document, plus reading paths: "new user → overview, features", "new developer → overview, architecture, ADRs", "on call → operations". Links to `../TODO.md` for what's planned. |
 | `overview.md` | everyone | Purpose, users, a system context diagram, the **feature map** (feature → page → main modules), the glossary of domain terms |
 | `architecture.md` | developers | See the architecture template |
 | `features/<slug>.md` | users + developers | Written by `feature-workflow` |

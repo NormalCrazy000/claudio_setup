@@ -18,6 +18,8 @@ say why in one line.
 - `docs/adr/NNNN-<slug>.md`: one Architecture Decision Record per significant choice ([template](assets/adr-template.md)).
 - The rest of the `docs/` skeleton (index, overview, features, API, operations), which
   every feature then fills in ([structure](assets/docs-structure.md)).
+- `TODO.md` in the repo root: the user's list of things to do in the future
+  ([template](assets/todo-template.md)).
 - `AGENTS.md`: the project's commands and rules for agents. `CLAUDE.md` contains just
   `@AGENTS.md`, so Claude Code, Codex and pi all read the same file.
 - The scaffold: build files, empty module structure, tool configs, CI, a walking-skeleton test.
@@ -165,6 +167,9 @@ has history. Then:
    how to run it, the API spec of the health endpoint if there is one). Leave
    `features/` empty: `feature-workflow` adds a page per feature. Add the documentation
    commands to `AGENTS.md`.
+9. `TODO.md` in the repo root from [assets/todo-template.md](assets/todo-template.md),
+   linked from `README.md` and `docs/README.md`. It's the user's file: keep the sections
+   and the format simple, and never delete items the user wrote without asking.
 
 **Prove the gates.** Run the full check and show it green. Then, for each gate, introduce
 a deliberate violation, run it, **show it failing**, and revert the violation. Examples:
@@ -180,7 +185,9 @@ If CI can't be run from here, say so, and give the exact steps to verify it on t
    `docs: architecture and ADRs`…).
 2. Summary: stack and versions, structure, gates and proof table, ADR list, known gaps
    and deferred decisions (each with a reason or a ticket).
-3. Name the **first features** in a suggested order, for `feature-workflow`.
+3. Write the **first features** in a suggested order under *Next* in `TODO.md`, and the
+   deferred decisions and known gaps under *Later* (linking to `docs/architecture.md`
+   instead of copying them). Show the list: the user builds them with `feature-workflow`.
 
 ⛔ Show the summary and the commands for any push or PR, then wait for OK. Never push to
 the default branch directly when it's protected or shared, never merge.

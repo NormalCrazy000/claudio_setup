@@ -3,13 +3,9 @@
 Starting points, not mandates. Prefer what the repo or the team already uses. Check current
 versions and whether the project is still maintained before adopting.
 
-**Local or CI only.** A tool the stack's build tool or package manager installs and runs
-(Maven/Gradle/sbt plugin, npm `devDependency` in a Node project, uv dev package in a
-Python project, Go tool directive) runs locally and in CI. A tool that needs a separate
-install (global binary, another runtime, Docker, a service) runs **only in CI**. Most of
-the *Cross-cutting* tools below are CI only; prefer a native equivalent when it exists
-(e.g. the Dependency-Check Maven/Gradle plugin, `npm audit`, pip-audit, govulncheck as a
-Go tool). Rules: [library-approval.md](library-approval.md#where-it-runs-local--ci-or-ci-only).
+Native tools run locally and in CI, the others only in CI
+([rules](library-approval.md#where-it-runs-local--ci-or-ci-only)). Most *Cross-cutting*
+tools are CI only: prefer a native equivalent when one exists.
 
 ## Contents
 - JVM: Java
@@ -31,7 +27,7 @@ Go tool). Rules: [library-approval.md](library-approval.md#where-it-runs-local--
 | Security static | SpotBugs + Find Security Bugs, Semgrep |
 | Architecture rules | ArchUnit |
 | Tests / coverage | JUnit 5, AssertJ, Testcontainers / JaCoCo |
-| SCA | OWASP Dependency-Check, OSV-Scanner |
+| SCA | OWASP Dependency-Check (Maven/Gradle plugin), OSV-Scanner |
 
 ## JVM: Kotlin
 
@@ -42,7 +38,7 @@ Go tool). Rules: [library-approval.md](library-approval.md#where-it-runs-local--
 | Architecture rules | Konsist or ArchUnit |
 | Tests / coverage | JUnit 5 or Kotest, MockK, Testcontainers / Kover |
 | Android extras | Android Lint, Gradle version catalog |
-| SCA | OSV-Scanner, OWASP Dependency-Check |
+| SCA | OWASP Dependency-Check (Gradle plugin), OSV-Scanner |
 
 ## Scala
 
@@ -91,8 +87,8 @@ Go tool). Rules: [library-approval.md](library-approval.md#where-it-runs-local--
 
 | Category | Tools |
 |---|---|
-| SAST | Semgrep (local, rules in repo), CodeQL (GitHub). Sonar if the org already has it. |
-| Secrets | gitleaks (pre-commit + CI), trufflehog |
+| SAST | Semgrep (rules in repo), CodeQL (GitHub). Sonar if the org already has it. |
+| Secrets | gitleaks, trufflehog |
 | Containers / IaC | Trivy (images, filesystem, IaC), hadolint for Dockerfiles, Checkov |
 | Dev dependencies + CI supply chain | Point the SCA at the whole lockfile, dev/test groups included (e.g. no `--omit=dev` / `--prod`; pip-audit on the locked dev group too). Pin CI actions to a commit SHA (zizmor or actionlint to check workflows), Docker images to a digest and scan them with Trivy, pre-commit hooks to a revision. |
 | Licences | the ecosystem licence plugin, or OSV-Scanner / Trivy licence scanning, with an allowlist |

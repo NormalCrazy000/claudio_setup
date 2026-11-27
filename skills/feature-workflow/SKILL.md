@@ -225,7 +225,11 @@ Focus on what this diff introduces:
    - **Inventory**: compare `docs/dependencies.md` with the manifests, lockfiles, CI files
      and Dockerfiles. Anything installed that is missing from the list, or was never
      approved, is a finding: stop and ask the user with its library card.
-   Report the results split into runtime / development / CI and images.
+   Report the results split into runtime / development / CI and images. The CI-only
+   results come from the branch's run of the security workflow (`security.yml`, or the
+   project's equivalent). If the project has security gates mixed into its main CI, or
+   none, say so and offer to move them to a separate `security.yml` (a missing gate,
+   as in Phase 0).
 4. **Secrets scan** of the branch: gitleaks/trufflehog run in CI; locally, grep the diff
    for keys, tokens and passwords instead of installing them.
 

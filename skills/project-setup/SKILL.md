@@ -152,7 +152,9 @@ Categories, none skipped silently:
     manager native to the stack (husky in a Node project, pre-commit via uv in a Python
     project, a Gradle/Maven hook plugin or a plain `.git/hooks` script calling the build
     tool). No hook that needs a global binary: those checks (e.g. gitleaks) run in CI
-12. CI pipeline: stages, order, caching, what blocks a merge
+12. CI pipeline: stages, order, caching, what blocks a merge. Always two workflows:
+    `ci.yml` (build, lint, tests, docs) and a separate `security.yml` with every
+    security gate, run on push/PR and weekly (see the toolchain reference)
 13. Dependency updates (Renovate or Dependabot)
 14. Documentation checks: Markdown lint, link check (including relative links into the
     code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs, and
@@ -195,7 +197,8 @@ has history. Then:
 3. The **walking skeleton**: the smallest end-to-end path (an app that starts plus a
    health/version endpoint or command) with one unit test and one integration test.
 4. The architecture-rule test encoding the Phase 3 dependency rules.
-5. The CI pipeline running every gate.
+5. The CI pipeline running every gate: `ci.yml` for build and quality, `security.yml`
+   for every security gate (push/PR + weekly schedule), both required checks.
 6. `AGENTS.md` (+ `CLAUDE.md` = `@AGENTS.md`): the exact commands (build, test module/all,
    format, lint, full check, run), a *CI only* section listing the gates that run only
    in CI and where to see their results, the architecture rules in brief, and a link to

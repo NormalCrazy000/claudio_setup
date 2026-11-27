@@ -1,0 +1,11 @@
+{
+  "name": "feature-workflow",
+  "version": "0.1.0",
+  "description": "End-to-end feature workflow: spec, plan, TDD per task, quality and security checks, merge request.",
+  "license": "MIT",
+  "private": true,
+  "keywords": ["pi-package"],
+  "pi": {
+    "skills": ["./skills"]
+  }
+}

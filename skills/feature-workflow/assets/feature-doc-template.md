@@ -1,6 +1,6 @@
 # <Feature name>
 
-> <One sentence: what the user can do now.> · Issue: [#<n>](<url>) (or "described by hand") · Since: <version or date>
+> <One sentence: what the user can do now.> · Source: [#<n> / PROJ-<n>](<url>), the `TODO.md` item, or "described by hand" · Since: <version or date>
 
 ## For users
 

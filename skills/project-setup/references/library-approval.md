@@ -44,7 +44,9 @@ official site, repository), not remembered. If a field can't be verified, say so
   plan, a table or a phase is **not** approval of the libraries in it.
 - Wait for the answer. No answer, or an unclear one, means **no**.
 - **Yes**: install exactly the approved version, then record the choice (the ADR for a
-  technology decision, the spec or MR for a feature dependency).
+  technology decision, the spec or MR for a feature dependency) and add its row to
+  `docs/dependencies.md` ([template](../assets/dependencies-template.md)) in the same
+  commit as the install. Removing or replacing a library removes or updates its row.
 - **No**: don't install it. Propose the alternative or the no-library path, or record the
   gap (e.g. a missing gate in `TODO.md` under *Later*, or in the MR) and go on without it.
 - A library that turns out to need **another** external library (a plugin's peer

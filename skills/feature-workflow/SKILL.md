@@ -69,7 +69,7 @@ Write in the state file:
 - **New libraries**: each external library the design needs, with its library card.
   Prefer what the project already depends on; "no new library" is a valid answer.
 - **Documentation impact**: the docs this feature will create or change (its feature
-  page, `architecture.md`, `api/`, `operations/`, `overview.md`, new ADR), and the
+  page, `architecture.md`, `dependencies.md`, `api/`, `operations/`, `overview.md`, new ADR), and the
   diagrams to add or update.
 - **Risks and open questions**.
 
@@ -209,6 +209,9 @@ Focus on what this diff introduces:
    - **Downloaded scripts and binaries**: fetched over HTTPS from the official source
      and verified against a checksum, never `curl … | sh` unverified
    - **Licences** of everything added or bumped, against the project's allowlist
+   - **Inventory**: compare `docs/dependencies.md` with the manifests, lockfiles, CI files
+     and Dockerfiles. Anything installed that is missing from the list, or was never
+     approved, is a finding: stop and ask the user with its library card.
    Report the results split into runtime / development / CI and images.
 4. **Secrets scan** of the branch (gitleaks/trufflehog if installed, otherwise grep
    the diff for keys, tokens and passwords).
@@ -237,6 +240,12 @@ the minimum needed for this feature (its page and the `docs/README.md` index) an
    - `operations/`: new config and env vars, metrics, alerts, runbook steps, troubleshooting
    - `overview.md`: the feature map and the glossary
    - `docs/README.md`: the index
+   - `dependencies.md`: a row for every external library, tool, plugin, hook, CI action,
+     image or script the change added, bumped or removed (if the project has no such
+     file, create it from
+     [project-setup's template](../project-setup/assets/dependencies-template.md) with
+     the full current list), and the date and result of the Phase 5 scan in
+     *Last full security check*
    - a new ADR in `docs/adr/` if a significant decision was taken
 3. **Code docs**: already written task by task in Phase 3 and checked in Phase 4. Here,
    link the main documented types from the feature page's code map, so the page and the
@@ -281,6 +290,7 @@ the minimum needed for this feature (its page and the `docs/README.md` index) an
 - Build/tests: ✅ <n> tests, <coverage if measured>
 - Lint/static analysis: ✅ / notes
 - Security review: <findings or "no issues">, SAST: <tool/result>, deps: <runtime result> / <dev result> / <CI actions + images result>
+- New external dependencies: <name + version each, approved by the user, listed in `docs/dependencies.md`> or "none"
 
 ### Documentation
 - <doc path>: <created / what changed>

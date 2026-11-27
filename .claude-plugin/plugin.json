@@ -1,0 +1,7 @@
+{
+  "name": "feature-workflow",
+  "description": "End-to-end feature workflow: spec, plan, TDD per task, quality and security checks, merge request.",
+  "version": "0.1.0",
+  "author": { "name": "normalcrazy" },
+  "license": "MIT"
+}

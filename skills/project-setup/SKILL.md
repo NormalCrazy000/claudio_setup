@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Defines and scaffolds the architecture a project will be built on, before any feature exists - requirements and quality attributes, technology choices recorded as ADRs, architectural style and module boundaries, testing strategy, and the full toolchain (formatter, linters, static analysis, type checking, SAST, dependency and secrets scanning, coverage, pre-commit, CI), then a walking skeleton that proves every check runs and fails when it should. Use when the user wants to start, bootstrap or scaffold a new project, choose the tech stack, define the architecture, set up lint/static analysis/security tooling or CI, or says "nuovo progetto", "imposta il progetto", "architettura", "scegli le tecnologie", "configura lint e analizzatori". Also for auditing and completing the setup of an existing repo. Not for implementing features (use feature-workflow).
+description: Defines and scaffolds the architecture a project will be built on, before any feature exists - requirements and quality attributes, technology choices recorded as ADRs, architectural style and module boundaries, testing strategy, and the full toolchain (formatter, linters, static analysis, type checking, SAST, dependency and secrets scanning, coverage, pre-commit, CI), the docs/ skeleton with its checks, then a walking skeleton that proves every check runs and fails when it should. Use when the user wants to start, bootstrap or scaffold a new project, choose the tech stack, define the architecture, set up lint/static analysis/security tooling or CI, or says "nuovo progetto", "imposta il progetto", "architettura", "scegli le tecnologie", "configura lint e analizzatori". Also for auditing and completing the setup of an existing repo. Not for implementing features (use feature-workflow).
 license: MIT
 ---
 
@@ -9,13 +9,15 @@ license: MIT
 This skill builds the **frame**, never the features. Features come later with
 `feature-workflow`, which reads what this skill produces.
 
-Six phases, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
+Phases 0–6, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
 user's explicit OK before continuing. Never skip a phase silently. If one doesn't apply,
 say why in one line.
 
 **Outputs** (the contract with `feature-workflow`):
 - `docs/architecture.md`: the living architecture document ([template](assets/architecture-template.md)).
 - `docs/adr/NNNN-<slug>.md`: one Architecture Decision Record per significant choice ([template](assets/adr-template.md)).
+- The rest of the `docs/` skeleton (index, overview, features, API, operations), which
+  every feature then fills in ([structure](assets/docs-structure.md)).
 - `AGENTS.md`: the project's commands and rules for agents. `CLAUDE.md` contains just
   `@AGENTS.md`, so Claude Code, Codex and pi all read the same file.
 - The scaffold: build files, empty module structure, tool configs, CI, a walking-skeleton test.
@@ -120,6 +122,8 @@ Categories, none skipped silently:
 11. Pre-commit hooks (fast checks only: format, lint, secrets)
 12. CI pipeline: stages, order, caching, what blocks a merge
 13. Dependency updates (Renovate or Dependabot)
+14. Documentation checks: Markdown lint, link check (including relative links into the
+    code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs
 
 In an existing repo with many legacy violations, use a **baseline** (fail only on new
 issues) instead of a mass reformat or mass fix, and say so in an ADR.
@@ -143,12 +147,17 @@ has history. Then:
    format, lint, full check, run), the architecture rules in brief, and a link to
    `docs/architecture.md` and `docs/adr/`. `feature-workflow` uses these commands
    instead of guessing.
-7. Short `README.md`: what it is, prerequisites, how to run, how to check.
+7. Short `README.md`: what it is, prerequisites, how to run, how to check, and a link to `docs/`.
+8. The `docs/` skeleton from [assets/docs-structure.md](assets/docs-structure.md):
+   fill in everything that's already known (overview, configuration of the skeleton,
+   how to run it, the API spec of the health endpoint if there is one). Leave
+   `features/` empty: `feature-workflow` adds a page per feature. Add the documentation
+   commands to `AGENTS.md`.
 
 **Prove the gates.** Run the full check and show it green. Then, for each gate, introduce
 a deliberate violation, run it, **show it failing**, and revert the violation. Examples:
 a badly formatted line, an unused variable, a domain → adapter import, a fake AWS key
-in a file, a dependency with a known CVE. Report the results as a table: gate → violation
+in a file, a dependency with a known CVE, a broken link in `docs/`, an invalid Mermaid block. Report the results as a table: gate → violation
 used → failed? → back to green?
 
 If CI can't be run from here, say so, and give the exact steps to verify it on the first push.

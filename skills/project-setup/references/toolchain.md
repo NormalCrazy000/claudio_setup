@@ -92,13 +92,18 @@ versions and whether the project is still maintained before adopting.
 | Editor consistency | `.editorconfig` |
 | Commits (optional) | Conventional Commits + commitlint |
 | SBOM (if required) | CycloneDX plugin for the ecosystem, Syft |
+| Markdown lint | markdownlint-cli2 |
+| Link check | lychee (`--offline` for relative links into docs and code; online links in a scheduled job) |
+| Diagrams | Mermaid in Markdown, validated by rendering with mermaid-cli (`mmdc`) |
+| API specs | Redocly CLI or Spectral (OpenAPI), AsyncAPI CLI (`asyncapi validate`) |
+| API docs from code | Dokka (Kotlin), Javadoc, TypeDoc, pdoc/mkdocstrings (Python), `go doc` |
 
 ## CI pipeline shape
 
 Fast to slow, failing early:
 
 1. Setup with cache (dependencies, build cache).
-2. Format check + lint + type check (parallel).
+2. Format check + lint + type check + docs checks (parallel).
 3. Unit tests + architecture-rule tests + coverage.
 4. Integration tests (containers).
 5. Security: SAST, SCA, secrets, container/IaC scan (parallel with 3–4 when possible).

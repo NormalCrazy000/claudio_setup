@@ -39,12 +39,11 @@ install, so every developer and CI run the same check. These are minimal startin
 plugin ids and config formats change between major versions. Then wire the command into the
 project's check/lint task, run it in CI, and write it in `AGENTS.md`.
 
-Every external plugin or tool below is installed only after the user has seen its
-[library card](../../project-setup/references/library-approval.md) and said yes to it.
-Built-in checks (`javadoc` doclint, rustdoc `missing_docs`, CS1591) need no approval.
-A lint that the build tool can't fetch by itself (a golangci-lint binary, Doxygen, a
-phpDocumentor PHAR…) runs in CI only, never installed on the user's machine; see
-[where it runs](../../project-setup/references/library-approval.md#where-it-runs-local--ci-or-ci-only).
+The [library-approval rules](../../project-setup/references/library-approval.md) apply:
+every external plugin or tool below needs the user's yes on its library card (built-in
+checks such as `javadoc` doclint, rustdoc `missing_docs` or CS1591 don't), and one the
+build tool can't fetch by itself (a golangci-lint binary, Doxygen, a phpDocumentor
+PHAR…) runs in CI only.
 
 In an existing codebase with many undocumented elements, start with a baseline or with
 the rule enabled for new and changed code only, rather than failing on the whole repo.
@@ -123,7 +122,7 @@ linters:
         - name: exported
         - name: package-comments
 ```
-Command: `golangci-lint run`.
+Command: `golangci-lint run` (CI only, unless installed as a Go tool or the user chose to run it locally).
 
 **Rust** (`Cargo.toml`):
 ```toml

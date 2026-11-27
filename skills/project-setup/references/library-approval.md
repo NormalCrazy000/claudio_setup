@@ -29,7 +29,8 @@ a check. Every tool gets one of two classes, decided before the card is shown:
   image or a running service. Examples: gitleaks, Trivy, lychee, OSV-Scanner, Semgrep,
   hadolint, mermaid-cli (Chromium), markdownlint-cli2 outside a Node project. It runs
   **only in CI** by default, as a pinned action or image: not installed locally (unless
-  the user opts in, see below), not added to pre-commit, and in `AGENTS.md` it is listed as *CI only* with where to read its results.
+  the user opts in, see below), not added to pre-commit, and listed in `AGENTS.md` under
+  *CI only* with where to read its results.
 
 The same applies to libraries that are native but need Docker or a service at test time
 (Testcontainers, an embedded browser): their tests go in a separate group (Maven profile,
@@ -83,7 +84,7 @@ official site, repository), not remembered. If a field can't be verified, say so
 - Risks: <lock-in, telemetry or code uploaded to a third party, known issues,
   anything the user should know>
 - Install: <the exact command or config change, e.g. `uv add --dev ruff==<v>`, or the
-  pinned CI step for a CI-only tool; never a local global install>
+  pinned CI step for a CI-only tool>
 ```
 
 ## The question
@@ -93,10 +94,8 @@ official site, repository), not remembered. If a field can't be verified, say so
   `AskUserQuestion`), otherwise a numbered list the user answers line by line.
   Several cards can be presented together, but each needs its own answer: approving a
   plan, a table or a phase is **not** approval of the libraries in it.
-- For a CI-only tool, ask the second question too: CI only (recommended) or also local.
-  Use the harness's question tool for both.
-- Wait for the answer. No answer, or an unclear one, means **no** (and, for the second
-  question, CI only).
+- For a CI-only tool, ask the second question too (see *Also locally?* above).
+- Wait for the answer. No answer, or an unclear one, means **no**.
 - **Yes**: install exactly the approved version, then record the choice (the ADR for a
   technology decision, the spec or MR for a feature dependency) and add its row to
   `docs/dependencies.md` ([template](../assets/dependencies-template.md)) in the same

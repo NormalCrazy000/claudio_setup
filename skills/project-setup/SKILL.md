@@ -25,31 +25,26 @@ say why in one line.
   ([template](assets/todo-template.md)).
 - `AGENTS.md`: the project's commands and rules for agents. `CLAUDE.md` contains just
   `@AGENTS.md`, so Claude Code, Codex and pi all read the same file.
-- The scaffold: build files, empty module structure, tool configs, CI, a walking-skeleton test.
+- The scaffold: build files, empty module structure, tool configs, CI (`ci.yml` +
+  `security.yml`), a walking-skeleton test.
 
 **Hard rules:**
 - No feature code. The only production code allowed is the walking skeleton
   (entry point, health/version endpoint or command, wiring).
 - Every tool you configure must actually run, proven by command output in this session
   (or by a CI run). A tool that's configured but never runs doesn't count.
-- **Native tools run locally and in CI; tools that need a separate install run in CI
-  only.** A tool the project's build tool or package manager can download and run (a
-  Maven/Gradle plugin, a `devDependency`, a uv dev package…) runs in both. A tool that
-  would need a global install, another runtime, a downloaded binary, Docker or a service
-  on the user's machine runs only in CI, unless the user, asked explicitly for each
-  such tool, chooses to also run it locally. Classify every tool
-  following [references/library-approval.md](references/library-approval.md#where-it-runs-local--ci-or-ci-only).
+- **External libraries and tools** follow
+  [references/library-approval.md](references/library-approval.md): nothing is installed
+  or used without the user's explicit yes on its library card (approving a phase or a
+  table is not approval of the libraries in it), and every tool is either **native →
+  local + CI** or **separate install → CI only**, unless the user chose to run it
+  locally too.
 - Every gate must be shown to **fail** on a deliberate violation, then pass again
   (Phase 5). An analyzer that can't fail is decoration.
 - Don't pick versions from memory: check the current stable/LTS release (official site,
   registry, `gh release list`) and pin it.
 - Prefer few, well-known tools with little overlap over many. Every tool has to earn its place.
 - Never run tools that upload code to a third party without asking.
-- **No external library without an explicit yes.** Before installing or using any
-  framework, library, dev tool, build plugin, pre-commit hook, CI action or image,
-  present its description card and ask the user, one decision per library, following
-  [references/library-approval.md](references/library-approval.md). Approving a phase
-  or a table is not approval of the libraries in it. No answer means no.
 
 ---
 
@@ -119,10 +114,9 @@ Add to `docs/architecture.md`:
 6. **Testing strategy**: the levels (unit, integration with real dependencies via
    containers, e2e/contract), the frameworks, where tests live, naming, what each
    level is for, and the coverage target, if any, for new code. Tests that need Docker
-   or a running service (Testcontainers, browsers) go in a separate group that runs in
-   CI only, so the default local test command needs nothing beyond the build toolchain.
-   Ask the user whether they also want to run that group locally (it needs Docker);
-   default no.
+   or a running service (Testcontainers, browsers) go in a separate CI-only group, so
+   the default local test command needs nothing beyond the build toolchain (the user
+   is asked about running it locally, as for CI-only tools).
 
 ⛔ Present them and wait for approval.
 
@@ -142,25 +136,21 @@ Categories, none skipped silently:
 5. Architecture rules (module dependency enforcement)
 6. Tests + coverage
 7. SAST
-8. Dependency vulnerability scan (SCA) + licence check, covering **development**
-   dependencies too (dev/test groups, build plugins, pre-commit hooks), CI actions
-   (pinned to a commit SHA) and Docker images (pinned to a digest, scanned): dev tools
-   run code on developers' machines and in CI, so they are attack surface as well
+8. Dependency vulnerability scan (SCA) + licence check, **development** dependencies,
+   CI actions and images included
 9. Secrets scan
 10. Container/IaC scan (if there are Dockerfiles or IaC)
-11. Pre-commit hooks (fast checks only: format, lint), only with native tools and a hook
-    manager native to the stack (husky in a Node project, pre-commit via uv in a Python
-    project, a Gradle/Maven hook plugin or a plain `.git/hooks` script calling the build
-    tool). No hook that needs a global binary: those checks (e.g. gitleaks) run in CI
-12. CI pipeline: stages, order, caching, what blocks a merge. Always two workflows:
-    `ci.yml` (build, lint, tests, docs) and a separate `security.yml` with every
-    security gate, run on push/PR and weekly (see the toolchain reference)
+11. Pre-commit hooks: fast native checks only (format, lint)
+12. CI pipeline: `ci.yml` (build, lint, tests, docs) and a separate `security.yml`
+    (every security gate, on push/PR, weekly and by hand), what blocks a merge
 13. Dependency updates (Renovate or Dependabot)
 14. Documentation checks: Markdown lint, link check (including relative links into the
-    code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs, and
-    **doc-comment lint** in the language's official format (Javadoc doclint, detekt
-    undocumented rules, ruff `D`, eslint-plugin-jsdoc/tsdoc, revive `exported`, rustdoc
-    `missing_docs`…) with the official generator running in CI
+    code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs, and the
+    **doc-comment lint** in the language's official format, with the official generator
+    in CI ([code-docs reference](../feature-workflow/references/code-docs.md))
+
+The toolchain reference has the details of each category: tools per stack, pinning,
+pre-commit managers, the two CI workflows.
 
 In an existing repo with many legacy violations, use a **baseline** (fail only on new
 issues) instead of a mass reformat or mass fix, and say so in an ADR.
@@ -177,29 +167,26 @@ category uncovered: write it in the table as *not covered (user's choice)* and l
 Create a branch (`chore/project-setup` or follow the repo convention) if the repo already
 has history. Then:
 
-1. Build files with the dependencies approved in Phase 2, the module structure from Phase 3 (empty modules, plus package or
-   namespace markers), `.gitignore`, `.editorconfig`, a pinned toolchain version
-   (`.tool-versions`, `.nvmrc`, Gradle/Maven wrapper, `go.mod`, `pyproject.toml`…).
-2. **Install every tool approved in Phase 4 into the project**, and only those, at the
-   approved version. Anything extra that turns out to be needed (a peer dependency, a
-   plugin, a CI action) gets its own card and question first. Never globally: a pinned dev
-   dependency or build plugin (Gradle/Maven plugin, `devDependencies`, uv dev group,
-   `go.mod` tool directive or pinned `go run`, pre-commit hook revision…), plus its
-   config file and a command in `AGENTS.md`. Follow the tool's official install docs and
-   verify the current version: the toolchain reference says which tool, not how it's
-   currently installed. For the doc-comment lint, start from the per-language snippets in
-   [feature-workflow's code-docs reference](../feature-workflow/references/code-docs.md#how-to-add-the-doc-comment-lint-to-a-project)
-   (shipped in the same plugin).
-   Tools that need a separate install (gitleaks, lychee, Trivy, OSV-Scanner, Semgrep,
-   mermaid-cli…) go in the CI file as a pinned action or image, and in `AGENTS.md` under
-   *CI only*, with where to read their results. They go on the user's machine only if
-   the user chose so in Phase 4, project-local and pinned, as described in the reference.
+1. Build files with the dependencies approved in Phase 2, the module structure from
+   Phase 3 (empty modules, plus package or namespace markers), `.gitignore`,
+   `.editorconfig`, a pinned toolchain version (`.tool-versions`, `.nvmrc`, Gradle/Maven
+   wrapper, `go.mod`, `pyproject.toml`…).
+2. **Install the tools approved in Phase 4**, only those, at the approved version
+   (anything extra that turns out to be needed gets its own card first). Follow each
+   tool's official install docs: the toolchain reference says which tool, not how it's
+   installed today.
+   - **Native**: into the project, never globally (build plugin, `devDependencies`, uv
+     dev group, `go.mod` tool directive, pre-commit hook revision…), with its config
+     file and its command in `AGENTS.md`. For the doc-comment lint, start from the
+     snippets in [feature-workflow's code-docs reference](../feature-workflow/references/code-docs.md#how-to-add-the-doc-comment-lint-to-a-project).
+   - **CI only** (gitleaks, lychee, Trivy, OSV-Scanner, Semgrep, mermaid-cli…): a pinned
+     action or image in the CI files, listed in `AGENTS.md` under *CI only*. On the
+     user's machine only if they chose so in Phase 4, project-local as in the reference.
 3. The **walking skeleton**: the smallest end-to-end path (an app that starts plus a
    health/version endpoint or command) with one unit test and one integration test.
 4. The architecture-rule test encoding the Phase 3 dependency rules.
-5. The CI pipeline running every gate: `ci.yml` for build and quality, `security.yml`
-   for every security gate (push/PR + weekly schedule + `workflow_dispatch`), both
-   required checks.
+5. The CI pipeline running every gate: `ci.yml` and `security.yml` as in the
+   [toolchain reference](references/toolchain.md#ci-pipeline-shape), both required checks.
 6. `AGENTS.md` (+ `CLAUDE.md` = `@AGENTS.md`): the exact commands (build, test module/all,
    format, lint, full check, run), a *CI only* section listing the gates that run only
    in CI and where to see their results, the architecture rules in brief, and a link to
@@ -211,23 +198,22 @@ has history. Then:
    how to run it, the API spec of the health endpoint if there is one). Leave
    `features/` empty: `feature-workflow` adds a page per feature. Add the documentation
    commands to `AGENTS.md`.
-   Fill `docs/dependencies.md` from [assets/dependencies-template.md](assets/dependencies-template.md)
-   with every external component approved in Phases 2 and 4 and installed in this phase,
-   including the CI actions, images and binaries, then check it against the manifests,
-   lockfiles, CI files and Dockerfiles: nothing installed is missing from the list, and
-   nothing in the list is not installed.
-9. `TODO.md` in the repo root from [assets/todo-template.md](assets/todo-template.md),
-   linked from `README.md` and `docs/README.md`. It's the user's file: keep the sections
-   and the format simple, and never delete items the user wrote without asking.
+9. `docs/dependencies.md` from [assets/dependencies-template.md](assets/dependencies-template.md),
+   with everything approved in Phases 2 and 4, CI actions, images and binaries included.
+   Check it against the manifests, lockfiles, CI files and Dockerfiles: nothing
+   installed is missing from the list, and nothing in the list is not installed.
+10. `TODO.md` in the repo root from [assets/todo-template.md](assets/todo-template.md),
+    linked from `README.md` and `docs/README.md`. It's the user's file: keep the sections
+    and the format simple, and never delete items the user wrote without asking.
 
-**Prove the gates.** Run the full local check and show it green. Then, for each gate, introduce
-a deliberate violation, run it, **show it failing**, and revert the violation. Native gates
-are proven locally; CI-only gates are proven on a CI run of a throwaway branch carrying
-the violations (ask before pushing it), never by installing the tool locally. Examples:
-a badly formatted line, an unused variable, a domain → adapter import, a fake AWS key
-in a file, a dependency with a known CVE (once as a runtime and once as a **dev**
-dependency, to prove the scan covers both), a broken link in `docs/`, an invalid Mermaid block. Report the results as a table: gate → violation
-used → failed? → back to green?
+**Prove the gates.** Run the full local check and show it green. Then, for each gate,
+introduce a deliberate violation, run it, **show it failing**, and revert the violation.
+Native gates are proven locally; CI-only gates on a CI run of a throwaway branch carrying
+the violations (ask before pushing it). Examples: a badly formatted line, an unused
+variable, a domain → adapter import, a fake AWS key in a file, a dependency with a known
+CVE (once as a runtime and once as a **dev** dependency, to prove the scan covers both),
+a broken link in `docs/`, an invalid Mermaid block. Report the results as a table:
+gate → violation used → failed? → back to green?
 
 Prove the security workflow's own triggers too: once it's on the default branch, start
 it by hand (`gh workflow run security.yml`, ask before running it) and show the run
@@ -242,7 +228,7 @@ the exact steps to verify them on the first push.
 1. Commit in logical steps (`chore: scaffold build`, `ci: add pipeline`,
    `docs: architecture and ADRs`…).
 2. Summary: stack and versions, structure, gates and proof table, ADR list, known gaps
-   and deferred decisions (each with a reason or a ticket).
+   and deferred decisions (each with a reason or an issue).
 3. Write the **first features** in a suggested order under *Next* in `TODO.md`, and the
    deferred decisions and known gaps under *Later* (linking to `docs/architecture.md`
    instead of copying them). Show the list: the user builds them with `feature-workflow`.

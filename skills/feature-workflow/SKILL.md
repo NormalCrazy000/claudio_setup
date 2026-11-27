@@ -18,6 +18,13 @@ tasks there too.
 The goal beyond the code: after every feature, `docs/` still describes the whole project
 correctly, for users, developers and operators.
 
+**No external library without an explicit yes.** Before installing or using any library,
+dev tool, build plugin, CI action or image (or bumping one by a major version), present
+its description card and ask the user, one decision per library, following
+[project-setup's library-approval reference](../project-setup/references/library-approval.md)
+(shipped in the same plugin). Approving the spec or the plan is not approval of the
+libraries in it. No answer means no.
+
 ---
 
 ## Phase 0: Orient (no code yet)
@@ -36,7 +43,8 @@ correctly, for users, developers and operators.
    and secrets scan. For each one, find whether the project has it and the command
    that runs it. Never skip a missing gate silently: list the missing ones in the
    questions below and offer three options: add it now (as a pinned dev dependency
-   or build plugin, see [references/code-docs.md](references/code-docs.md) for the
+   or build plugin, with its library card so the user can decide, see
+   [references/code-docs.md](references/code-docs.md) for the
    doc-comment lint), run `project-setup` to complete the toolchain, or go on without
    it (then the check is done by hand in Phases 4–6 and noted in the MR).
 5. Check the git state: clean working tree, current branch, default/target branch.
@@ -58,12 +66,17 @@ Write in the state file:
   backward compatibility, migration.
 - **Security impact**: new inputs, trust boundaries, authn/authz changes, secrets,
   personal data, new dependencies. "None" is a valid answer, but it has to be stated.
+- **New libraries**: each external library the design needs, with its library card.
+  Prefer what the project already depends on; "no new library" is a valid answer.
 - **Documentation impact**: the docs this feature will create or change (its feature
   page, `architecture.md`, `api/`, `operations/`, `overview.md`, new ADR), and the
   diagrams to add or update.
 - **Risks and open questions**.
 
 ⛔ Present the spec and wait for approval. Changes requested → update → re-present.
+Then ask explicitly, library by library, whether to install and use each one in
+*New libraries*. A refused library changes the design: update it (alternative or own
+code) and re-present that part.
 
 ## Phase 2: Plan ⛔
 
@@ -129,6 +142,9 @@ Rules:
 
   The doc describes the **contract and the intent**, not the implementation line by line.
   If the code changes, its doc changes in the same commit.
+- Install only the libraries approved in Phase 1, at the approved version. If a task
+  turns out to need one that wasn't approved, **stop**, present its library card and ask
+  before adding it.
 - If a task turns out bigger or different than planned, **stop and re-plan** with the user
   instead of improvising.
 - Stuck after two attempts on the same failure: stop guessing. Investigate the root cause

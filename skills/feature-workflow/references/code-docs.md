@@ -39,6 +39,10 @@ install, so every developer and CI run the same check. These are minimal startin
 plugin ids and config formats change between major versions. Then wire the command into the
 project's check/lint task, run it in CI, and write it in `AGENTS.md`.
 
+Every external plugin or tool below is installed only after the user has seen its
+[library card](../../project-setup/references/library-approval.md) and said yes to it.
+Built-in checks (`javadoc` doclint, rustdoc `missing_docs`, CS1591) need no approval.
+
 In an existing codebase with many undocumented elements, start with a baseline or with
 the rule enabled for new and changed code only, rather than failing on the whole repo.
 

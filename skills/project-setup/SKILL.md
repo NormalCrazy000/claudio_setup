@@ -146,7 +146,9 @@ has history. Then:
    `go.mod` tool directive or pinned `go run`, pre-commit hook revision…), plus its
    config file and a command in `AGENTS.md`. Follow the tool's official install docs and
    verify the current version: the toolchain reference says which tool, not how it's
-   currently installed.
+   currently installed. For the doc-comment lint, start from the per-language snippets in
+   [feature-workflow's code-docs reference](../feature-workflow/references/code-docs.md#how-to-add-the-doc-comment-lint-to-a-project)
+   (shipped in the same plugin).
    Standalone binaries used only in CI (gitleaks, lychee, Trivy…) go in the CI file as a
    pinned action or image, and in `AGENTS.md` with the way to run them locally.
 3. The **walking skeleton**: the smallest end-to-end path (an app that starts plus a

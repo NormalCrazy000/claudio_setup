@@ -3,6 +3,14 @@
 Starting points, not mandates. Prefer what the repo or the team already uses. Check current
 versions and whether the project is still maintained before adopting.
 
+**Local or CI only.** A tool the stack's build tool or package manager installs and runs
+(Maven/Gradle/sbt plugin, npm `devDependency` in a Node project, uv dev package in a
+Python project, Go tool directive) runs locally and in CI. A tool that needs a separate
+install (global binary, another runtime, Docker, a service) runs **only in CI**. Most of
+the *Cross-cutting* tools below are CI only; prefer a native equivalent when it exists
+(e.g. the Dependency-Check Maven/Gradle plugin, `npm audit`, pip-audit, govulncheck as a
+Go tool). Rules: [library-approval.md](library-approval.md#where-it-runs-local--ci-or-ci-only).
+
 ## Contents
 - JVM: Java
 - JVM: Kotlin
@@ -88,7 +96,7 @@ versions and whether the project is still maintained before adopting.
 | Containers / IaC | Trivy (images, filesystem, IaC), hadolint for Dockerfiles, Checkov |
 | Dev dependencies + CI supply chain | Point the SCA at the whole lockfile, dev/test groups included (e.g. no `--omit=dev` / `--prod`; pip-audit on the locked dev group too). Pin CI actions to a commit SHA (zizmor or actionlint to check workflows), Docker images to a digest and scan them with Trivy, pre-commit hooks to a revision. |
 | Licences | the ecosystem licence plugin, or OSV-Scanner / Trivy licence scanning, with an allowlist |
-| Pre-commit | pre-commit, lefthook or husky + lint-staged (fast checks only) |
+| Pre-commit | native to the stack only: husky + lint-staged (Node), pre-commit via uv (Python), a Gradle/Maven hook plugin or a plain `.git/hooks` script (JVM); fast native checks only |
 | Dependency updates | Renovate or Dependabot (grouped, with automerge only for patch + green CI) |
 | Editor consistency | `.editorconfig` |
 | Commits (optional) | Conventional Commits + commitlint |

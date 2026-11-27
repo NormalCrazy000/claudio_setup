@@ -25,8 +25,12 @@ Shipped with the product.
 Used only to build, test, lint, analyse or document: never shipped, still able to run
 code on developers' machines and in CI.
 
-| Name | Version | Purpose | Licence | Declared in | Approved |
-|---|---|---|---|---|---|
+| Name | Version | Purpose | Runs | Licence | Declared in | Approved |
+|---|---|---|---|---|---|---|
+
+*Runs*: `local + CI` (native, through the build tool or package manager), `CI only`
+(needs a separate install, kept off developers' machines) or `CI + local (user's
+choice)` (a CI-only tool the user asked to run locally too, installed project-local).
 
 ## Build plugins
 

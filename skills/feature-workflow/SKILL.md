@@ -25,6 +25,16 @@ its description card and ask the user, one decision per library, following
 (shipped in the same plugin). Approving the spec or the plan is not approval of the
 libraries in it. No answer means no.
 
+**Local or CI only.** Tools the project's build tool or package manager runs natively
+(a Maven plugin, a `devDependency`…) run locally and in CI. Tools that would need a
+separate install on the user's machine (a global binary, another runtime, Docker, a
+service) run **only in CI** by default: don't install them locally to run a check,
+push the branch and read the CI result instead (ask before pushing). When such a tool is
+added, ask the user whether they also want it locally (default: no); if the project
+already has a local option for it (see `AGENTS.md`), use it. The same goes for tests that need
+Docker: run them in CI, not locally. Details in the
+[library-approval reference](../project-setup/references/library-approval.md#where-it-runs-local--ci-or-ci-only).
+
 ---
 
 ## Phase 0: Orient (no code yet)
@@ -43,7 +53,8 @@ libraries in it. No answer means no.
    and secrets scan. For each one, find whether the project has it and the command
    that runs it. Never skip a missing gate silently: list the missing ones in the
    questions below and offer three options: add it now (as a pinned dev dependency
-   or build plugin, with its library card so the user can decide, see
+   or build plugin if native, or as a CI-only step if it needs a separate install, with
+   its library card so the user can decide, see
    [references/code-docs.md](references/code-docs.md) for the
    doc-comment lint), run `project-setup` to complete the toolchain, or go on without
    it (then the check is done by hand in Phases 4–6 and noted in the MR).
@@ -195,14 +206,16 @@ Focus on what this diff introduces:
    - SSRF on outbound calls
    - resource exhaustion (unbounded input, missing timeouts)
 2. **SAST**, if available in the project or CI (Semgrep, CodeQL, Fortify, Sonar security
-   rules). Run it, or say it will run in CI. Triage each finding: true positive (fix it) or
+   rules). Run it locally only if it's native to the build; otherwise read its result
+   from the branch's CI run, or say it will run in CI. Triage each finding: true positive (fix it) or
    false positive (give the reason). Don't run tools that send code outside without asking.
 3. **Dependencies, development ones included**: scan the **whole** locked dependency set,
    not only what this change added, since new CVEs appear in old versions. That means
    runtime **and** development dependencies (dev/test groups, linters, test frameworks,
    build plugins, pre-commit hooks), because dev tools run code on developers' machines
-   and in CI. Use OSV-Scanner, OWASP Dependency-Check, `npm audit` (without `--omit=dev`),
-   pip-audit on the dev group too, etc. Then:
+   and in CI. Locally, use the native scanner if the build has one (OWASP
+   Dependency-Check Maven/Gradle plugin, `npm audit` without `--omit=dev`, pip-audit on
+   the dev group too); binary scanners (OSV-Scanner, Trivy) only through CI. Then:
    - **CI actions**: pinned to a full commit SHA, from a trusted publisher, with the
      least `permissions` they need (zizmor or actionlint if available)
    - **Docker images**: pinned to a digest and scanned (Trivy)
@@ -213,8 +226,8 @@ Focus on what this diff introduces:
      and Dockerfiles. Anything installed that is missing from the list, or was never
      approved, is a finding: stop and ask the user with its library card.
    Report the results split into runtime / development / CI and images.
-4. **Secrets scan** of the branch (gitleaks/trufflehog if installed, otherwise grep
-   the diff for keys, tokens and passwords).
+4. **Secrets scan** of the branch: gitleaks/trufflehog run in CI; locally, grep the diff
+   for keys, tokens and passwords instead of installing them.
 
 If the related skills are installed, use them (`security-and-hardening`, `differential-review`,
 `semgrep`, `codeql`, `fp-check`, `sca-jvm`, `supply-chain-risk-auditor`).
@@ -255,8 +268,10 @@ the minimum needed for this feature (its page and the `docs/README.md` index) an
    order, which states).
 5. **Check**: run the project's documentation checks (markdownlint, link check including
    links to code files, Mermaid rendering, API spec lint: see `AGENTS.md`) and show them
-   green. If the project doesn't have these checks, at least verify by hand that every
-   relative link resolves and every Mermaid block renders, and say so.
+   green: the native ones locally, the CI-only ones (markdownlint-cli2 outside a Node
+   project, lychee, mermaid-cli) from the branch's CI run. If the project doesn't have
+   these checks, at least verify by hand that every relative link resolves and every
+   Mermaid block renders, and say so.
 6. **`TODO.md`** (if the project has one):
    - remove the item this feature came from
    - add what came up and was left out under *Later* (wanted) or *Ideas* (to discuss),

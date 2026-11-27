@@ -30,8 +30,15 @@ say why in one line.
 **Hard rules:**
 - No feature code. The only production code allowed is the walking skeleton
   (entry point, health/version endpoint or command, wiring).
-- Every tool you configure must run locally **and** in CI, proven by command output in
-  this session. A tool that's configured but never runs doesn't count.
+- Every tool you configure must actually run, proven by command output in this session
+  (or by a CI run). A tool that's configured but never runs doesn't count.
+- **Native tools run locally and in CI; tools that need a separate install run in CI
+  only.** A tool the project's build tool or package manager can download and run (a
+  Maven/Gradle plugin, a `devDependency`, a uv dev package…) runs in both. A tool that
+  would need a global install, another runtime, a downloaded binary, Docker or a service
+  on the user's machine runs only in CI, unless the user, asked explicitly for each
+  such tool, chooses to also run it locally. Classify every tool
+  following [references/library-approval.md](references/library-approval.md#where-it-runs-local--ci-or-ci-only).
 - Every gate must be shown to **fail** on a deliberate violation, then pass again
   (Phase 5). An analyzer that can't fail is decoration.
 - Don't pick versions from memory: check the current stable/LTS release (official site,
@@ -111,15 +118,21 @@ Add to `docs/architecture.md`:
    (metrics, health), API style and versioning, DB migrations, i18n if relevant.
 6. **Testing strategy**: the levels (unit, integration with real dependencies via
    containers, e2e/contract), the frameworks, where tests live, naming, what each
-   level is for, and the coverage target, if any, for new code.
+   level is for, and the coverage target, if any, for new code. Tests that need Docker
+   or a running service (Testcontainers, browsers) go in a separate group that runs in
+   CI only, so the default local test command needs nothing beyond the build toolchain.
+   Ask the user whether they also want to run that group locally (it needs Docker);
+   default no.
 
 ⛔ Present them and wait for approval.
 
 ## Phase 4: Toolchain ⛔
 
 Pick the tools per category from [references/toolchain.md](references/toolchain.md),
-adapting them to the stack. Present them as one table: category → tool → runs where
-(pre-commit / local command / CI) → fails the build on.
+adapting them to the stack. Present them as one table: category → tool → class
+(**native: local + CI** or **separate install: CI only**) → runs where (pre-commit /
+local command / CI) → fails the build on. Prefer the native variant of a tool when one
+exists.
 
 Categories, none skipped silently:
 1. Formatter
@@ -135,7 +148,10 @@ Categories, none skipped silently:
    run code on developers' machines and in CI, so they are attack surface as well
 9. Secrets scan
 10. Container/IaC scan (if there are Dockerfiles or IaC)
-11. Pre-commit hooks (fast checks only: format, lint, secrets)
+11. Pre-commit hooks (fast checks only: format, lint), only with native tools and a hook
+    manager native to the stack (husky in a Node project, pre-commit via uv in a Python
+    project, a Gradle/Maven hook plugin or a plain `.git/hooks` script calling the build
+    tool). No hook that needs a global binary: those checks (e.g. gitleaks) run in CI
 12. CI pipeline: stages, order, caching, what blocks a merge
 13. Dependency updates (Renovate or Dependabot)
 14. Documentation checks: Markdown lint, link check (including relative links into the
@@ -149,7 +165,8 @@ issues) instead of a mass reformat or mass fix, and say so in an ADR.
 
 ⛔ Present the table and wait for approval. Then present a
 [library card](references/library-approval.md) for every tool in it and ask, tool by
-tool, whether to install it. For a refused tool, offer the alternative or leave the
+tool, whether to install it, and for each CI-only tool whether they want it locally
+as well (default: CI only). For a refused tool, offer the alternative or leave the
 category uncovered: write it in the table as *not covered (user's choice)* and later under
 *Later* in `TODO.md`.
 
@@ -171,14 +188,17 @@ has history. Then:
    currently installed. For the doc-comment lint, start from the per-language snippets in
    [feature-workflow's code-docs reference](../feature-workflow/references/code-docs.md#how-to-add-the-doc-comment-lint-to-a-project)
    (shipped in the same plugin).
-   Standalone binaries used only in CI (gitleaks, lychee, Trivy…) go in the CI file as a
-   pinned action or image, and in `AGENTS.md` with the way to run them locally.
+   Tools that need a separate install (gitleaks, lychee, Trivy, OSV-Scanner, Semgrep,
+   mermaid-cli…) go in the CI file as a pinned action or image, and in `AGENTS.md` under
+   *CI only*, with where to read their results. They go on the user's machine only if
+   the user chose so in Phase 4, project-local and pinned, as described in the reference.
 3. The **walking skeleton**: the smallest end-to-end path (an app that starts plus a
    health/version endpoint or command) with one unit test and one integration test.
 4. The architecture-rule test encoding the Phase 3 dependency rules.
 5. The CI pipeline running every gate.
 6. `AGENTS.md` (+ `CLAUDE.md` = `@AGENTS.md`): the exact commands (build, test module/all,
-   format, lint, full check, run), the architecture rules in brief, and a link to
+   format, lint, full check, run), a *CI only* section listing the gates that run only
+   in CI and where to see their results, the architecture rules in brief, and a link to
    `docs/architecture.md` and `docs/adr/`. `feature-workflow` uses these commands
    instead of guessing.
 7. Short `README.md`: what it is, prerequisites, how to run, how to check, and a link to `docs/`.
@@ -196,14 +216,17 @@ has history. Then:
    linked from `README.md` and `docs/README.md`. It's the user's file: keep the sections
    and the format simple, and never delete items the user wrote without asking.
 
-**Prove the gates.** Run the full check and show it green. Then, for each gate, introduce
-a deliberate violation, run it, **show it failing**, and revert the violation. Examples:
+**Prove the gates.** Run the full local check and show it green. Then, for each gate, introduce
+a deliberate violation, run it, **show it failing**, and revert the violation. Native gates
+are proven locally; CI-only gates are proven on a CI run of a throwaway branch carrying
+the violations (ask before pushing it), never by installing the tool locally. Examples:
 a badly formatted line, an unused variable, a domain → adapter import, a fake AWS key
 in a file, a dependency with a known CVE (once as a runtime and once as a **dev**
 dependency, to prove the scan covers both), a broken link in `docs/`, an invalid Mermaid block. Report the results as a table: gate → violation
 used → failed? → back to green?
 
-If CI can't be run from here, say so, and give the exact steps to verify it on the first push.
+If CI can't be run from here, say so, mark the CI-only gates as *not yet proven*, and give
+the exact steps to verify them on the first push.
 
 ## Phase 6: Handoff ⛔
 

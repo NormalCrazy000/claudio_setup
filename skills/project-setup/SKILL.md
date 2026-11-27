@@ -16,6 +16,9 @@ say why in one line.
 **Outputs** (the contract with `feature-workflow`):
 - `docs/architecture.md`: the living architecture document ([template](assets/architecture-template.md)).
 - `docs/adr/NNNN-<slug>.md`: one Architecture Decision Record per significant choice ([template](assets/adr-template.md)).
+- `docs/dependencies.md`: the list of every external library, dev tool, build plugin,
+  hook, CI action, Docker image and downloaded script the project uses
+  ([template](assets/dependencies-template.md)).
 - The rest of the `docs/` skeleton (index, overview, features, API, operations), which
   every feature then fills in ([structure](assets/docs-structure.md)).
 - `TODO.md` in the repo root: the user's list of things to do in the future
@@ -184,6 +187,11 @@ has history. Then:
    how to run it, the API spec of the health endpoint if there is one). Leave
    `features/` empty: `feature-workflow` adds a page per feature. Add the documentation
    commands to `AGENTS.md`.
+   Fill `docs/dependencies.md` from [assets/dependencies-template.md](assets/dependencies-template.md)
+   with every external component approved in Phases 2 and 4 and installed in this phase,
+   including the CI actions, images and binaries, then check it against the manifests,
+   lockfiles, CI files and Dockerfiles: nothing installed is missing from the list, and
+   nothing in the list is not installed.
 9. `TODO.md` in the repo root from [assets/todo-template.md](assets/todo-template.md),
    linked from `README.md` and `docs/README.md`. It's the user's file: keep the sections
    and the format simple, and never delete items the user wrote without asking.

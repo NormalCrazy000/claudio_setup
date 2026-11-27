@@ -9,6 +9,7 @@ docs/
   README.md               index: who should read what, where to start
   overview.md             what the system is, glossary, feature map
   architecture.md         modules, rules, diagrams, conventions (architecture template)
+  dependencies.md         every external library, tool, plugin, hook, action, image, script (dependencies template)
   adr/
     NNNN-<slug>.md        one decision per file (ADR template)
   features/
@@ -32,6 +33,7 @@ Drop the folders that don't apply (for example `api/` for a CLI tool), and say s
 | `README.md` | everyone | One line per document, plus reading paths: "new user → overview, features", "new developer → overview, architecture, ADRs", "on call → operations". Links to `../TODO.md` for what's planned. |
 | `overview.md` | everyone | Purpose, users, a system context diagram, the **feature map** (feature → page → main modules), the glossary of domain terms |
 | `architecture.md` | developers | See the architecture template |
+| `dependencies.md` | developers + security | See the dependencies template: what is downloaded from outside, why, licence, where it's declared, when it was approved, the last security check |
 | `features/<slug>.md` | users + developers | Written by `feature-workflow` |
 | `api/` | integrators | The contract, with examples of requests and responses |
 | `operations/` | operators | How to run it in production and how to fix it when it breaks |

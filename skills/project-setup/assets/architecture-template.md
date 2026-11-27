@@ -54,7 +54,7 @@ Enforced by: <ArchUnit / Konsist / import-linter / dependency-cruiser / depguard
 Coverage target for new code: <x% or "not measured", with the reason>
 
 ## 9. Quality and security gates
-| Gate | Tool | Command | Pre-commit | CI | Blocks merge |
-|---|---|---|---|---|---|
+| Gate | Tool | Class (native: local + CI / CI only) | Command | Pre-commit | CI | Blocks merge |
+|---|---|---|---|---|---|---|
 
 ## 10. Deferred decisions and known gaps

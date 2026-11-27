@@ -1,0 +1,170 @@
+---
+name: project-setup
+description: Defines and scaffolds the architecture a project will be built on, before any feature exists - requirements and quality attributes, technology choices recorded as ADRs, architectural style and module boundaries, testing strategy, and the full toolchain (formatter, linters, static analysis, type checking, SAST, dependency and secrets scanning, coverage, pre-commit, CI), then a walking skeleton that proves every check runs and fails when it should. Use when the user wants to start, bootstrap or scaffold a new project, choose the tech stack, define the architecture, set up lint/static analysis/security tooling or CI, or says "nuovo progetto", "imposta il progetto", "architettura", "scegli le tecnologie", "configura lint e analizzatori". Also for auditing and completing the setup of an existing repo. Not for implementing features (use feature-workflow).
+license: MIT
+---
+
+# Project setup: requirements → decisions → structure → toolchain → skeleton
+
+This skill builds the **frame**, never the features. Features come later with
+`feature-workflow`, which reads what this skill produces.
+
+Six phases, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
+user's explicit OK before continuing. Never skip a phase silently. If one doesn't apply,
+say why in one line.
+
+**Outputs** (the contract with `feature-workflow`):
+- `docs/architecture.md`: the living architecture document ([template](assets/architecture-template.md)).
+- `docs/adr/NNNN-<slug>.md`: one Architecture Decision Record per significant choice ([template](assets/adr-template.md)).
+- `AGENTS.md`: the project's commands and rules for agents. `CLAUDE.md` contains just
+  `@AGENTS.md`, so Claude Code, Codex and pi all read the same file.
+- The scaffold: build files, empty module structure, tool configs, CI, a walking-skeleton test.
+
+**Hard rules:**
+- No feature code. The only production code allowed is the walking skeleton
+  (entry point, health/version endpoint or command, wiring).
+- Every tool you configure must run locally **and** in CI, proven by command output in
+  this session. A tool that's configured but never runs doesn't count.
+- Every gate must be shown to **fail** on a deliberate violation, then pass again
+  (Phase 5). An analyzer that can't fail is decoration.
+- Don't pick versions from memory: check the current stable/LTS release (official site,
+  registry, `gh release list`) and pin it.
+- Prefer few, well-known tools with little overlap over many. Every tool has to earn its place.
+- Never run tools that upload code to a third party without asking.
+
+---
+
+## Phase 0: Orient
+
+1. **Greenfield or existing?** If a repo already exists, inventory it first: language and
+   versions, build tool, structure, the tools already configured and whether CI runs
+   them, test layout. In an existing repo the job is to **fill the gaps, not rewrite**.
+2. Ask everything you need, **all at once and numbered**. Don't ask what the repo or
+   the user's earlier answers already tell you:
+   - what the product does, who uses it, in which form (web app, API, CLI, library,
+     mobile, batch job, event-driven service)
+   - constraints: languages and frameworks the team knows or must use, deploy target
+     (cloud, on-prem, Raspberry, serverless, app store), budget, licences
+   - quality attributes that matter and their order: scalability, latency,
+     availability, security and compliance (personal data, GDPR), offline use,
+     maintainability, time to market
+   - data: kinds, volume, relational vs document vs time series, retention
+   - integrations: external APIs, auth provider, messaging, payments
+   - Git hosting and CI provider (GitHub Actions, GitLab CI…), monorepo or not
+   - what is explicitly out of scope
+
+## Phase 1: Requirements and quality attributes ⛔
+
+Write the first sections of `docs/architecture.md`: context and goal, users and the
+main use cases (names only, no detail: those become features), the quality attributes
+ranked with a **measurable** target where possible ("p95 < 200 ms at 50 rps", not
+"fast"), constraints, non-goals.
+
+⛔ Present them and wait for approval.
+
+## Phase 2: Technology decisions ⛔
+
+For each significant decision: language and runtime, framework, persistence,
+messaging, auth, build tool and package manager, packaging and deployment, frontend
+stack if any:
+
+- 2–3 realistic options, compared against the ranked quality attributes and the
+  constraints. Include the "boring" option.
+- The choice, its consequences, and what would make you revisit it.
+- The current stable version, checked, not remembered.
+
+Write one ADR per decision. Small coupled choices can share an ADR.
+
+⛔ Present a summary table (decision → choice → main reason) with links to the ADRs and
+wait for approval.
+
+## Phase 3: Architecture and structure ⛔
+
+Add to `docs/architecture.md`:
+
+1. **Style**: default to a **modular monolith with ports and adapters** (domain core
+   with no framework dependencies; adapters for DB, HTTP, messaging; wiring at the
+   edge) unless the quality attributes justify something else, in which case say which
+   one and write an ADR. This is the order `feature-workflow` builds in.
+2. **Diagrams** in Mermaid: system context and containers (C4 levels 1–2). Component
+   level only where it helps.
+3. **Modules and dependency rules**: which module may depend on which. These rules will
+   be **enforced by a tool** (see the toolchain reference), not just written down.
+4. **Directory layout**: the actual tree, following the ecosystem's conventions.
+5. **Cross-cutting conventions**: configuration and secrets (env vars, secret manager,
+   never in git), error handling, logging (structured, no personal data), observability
+   (metrics, health), API style and versioning, DB migrations, i18n if relevant.
+6. **Testing strategy**: the levels (unit, integration with real dependencies via
+   containers, e2e/contract), the frameworks, where tests live, naming, what each
+   level is for, and the coverage target, if any, for new code.
+
+⛔ Present them and wait for approval.
+
+## Phase 4: Toolchain ⛔
+
+Pick the tools per category from [references/toolchain.md](references/toolchain.md),
+adapting them to the stack. Present them as one table: category → tool → runs where
+(pre-commit / local command / CI) → fails the build on.
+
+Categories, none skipped silently:
+1. Formatter
+2. Linter
+3. Type checking / compiler strictness (warnings as errors where feasible)
+4. Static analysis / bug patterns
+5. Architecture rules (module dependency enforcement)
+6. Tests + coverage
+7. SAST
+8. Dependency vulnerability scan (SCA) + licence check
+9. Secrets scan
+10. Container/IaC scan (if there are Dockerfiles or IaC)
+11. Pre-commit hooks (fast checks only: format, lint, secrets)
+12. CI pipeline: stages, order, caching, what blocks a merge
+13. Dependency updates (Renovate or Dependabot)
+
+In an existing repo with many legacy violations, use a **baseline** (fail only on new
+issues) instead of a mass reformat or mass fix, and say so in an ADR.
+
+⛔ Present the table and wait for approval.
+
+## Phase 5: Scaffold the walking skeleton
+
+Create a branch (`chore/project-setup` or follow the repo convention) if the repo already
+has history. Then:
+
+1. Build files, the module structure from Phase 3 (empty modules, plus package or
+   namespace markers), `.gitignore`, `.editorconfig`, a pinned toolchain version
+   (`.tool-versions`, `.nvmrc`, Gradle/Maven wrapper, `go.mod`, `pyproject.toml`…).
+2. Config files for every tool from Phase 4.
+3. The **walking skeleton**: the smallest end-to-end path (an app that starts plus a
+   health/version endpoint or command) with one unit test and one integration test.
+4. The architecture-rule test encoding the Phase 3 dependency rules.
+5. The CI pipeline running every gate.
+6. `AGENTS.md` (+ `CLAUDE.md` = `@AGENTS.md`): the exact commands (build, test module/all,
+   format, lint, full check, run), the architecture rules in brief, and a link to
+   `docs/architecture.md` and `docs/adr/`. `feature-workflow` uses these commands
+   instead of guessing.
+7. Short `README.md`: what it is, prerequisites, how to run, how to check.
+
+**Prove the gates.** Run the full check and show it green. Then, for each gate, introduce
+a deliberate violation, run it, **show it failing**, and revert the violation. Examples:
+a badly formatted line, an unused variable, a domain → adapter import, a fake AWS key
+in a file, a dependency with a known CVE. Report the results as a table: gate → violation
+used → failed? → back to green?
+
+If CI can't be run from here, say so, and give the exact steps to verify it on the first push.
+
+## Phase 6: Handoff ⛔
+
+1. Commit in logical steps (`chore: scaffold build`, `ci: add pipeline`,
+   `docs: architecture and ADRs`…).
+2. Summary: stack and versions, structure, gates and proof table, ADR list, known gaps
+   and deferred decisions (each with a reason or a ticket).
+3. Name the **first features** in a suggested order, for `feature-workflow`.
+
+⛔ Show the summary and the commands for any push or PR, then wait for OK. Never push to
+the default branch directly when it's protected or shared, never merge.
+
+## Completion rule
+
+Never say "set up", "configured" or "works" without command output from this session
+that proves it.

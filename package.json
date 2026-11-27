@@ -1,11 +1,15 @@
 {
-  "name": "feature-workflow",
-  "version": "0.1.0",
-  "description": "End-to-end feature workflow: spec, plan, TDD per task, quality and security checks, merge request.",
+  "name": "dev-workflow",
+  "version": "0.2.0",
+  "description": "Disciplined dev workflow: project-setup (architecture, stack, lint/static/security toolchain, walking skeleton) and feature-workflow (spec, plan, TDD, checks, merge request).",
   "license": "MIT",
   "private": true,
-  "keywords": ["pi-package"],
+  "keywords": [
+    "pi-package"
+  ],
   "pi": {
-    "skills": ["./skills"]
+    "skills": [
+      "./skills"
+    ]
   }
 }

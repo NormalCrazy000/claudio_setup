@@ -86,6 +86,7 @@ versions and whether the project is still maintained before adopting.
 | SAST | Semgrep (local, rules in repo), CodeQL (GitHub). Sonar if the org already has it. |
 | Secrets | gitleaks (pre-commit + CI), trufflehog |
 | Containers / IaC | Trivy (images, filesystem, IaC), hadolint for Dockerfiles, Checkov |
+| Dev dependencies + CI supply chain | Point the SCA at the whole lockfile, dev/test groups included (e.g. no `--omit=dev` / `--prod`; pip-audit on the locked dev group too). Pin CI actions to a commit SHA (zizmor or actionlint to check workflows), Docker images to a digest and scan them with Trivy, pre-commit hooks to a revision. |
 | Licences | the ecosystem licence plugin, or OSV-Scanner / Trivy licence scanning, with an allowlist |
 | Pre-commit | pre-commit, lefthook or husky + lint-staged (fast checks only) |
 | Dependency updates | Renovate or Dependabot (grouped, with automerge only for patch + green CI) |

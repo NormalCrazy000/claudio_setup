@@ -197,8 +197,19 @@ Focus on what this diff introduces:
 2. **SAST**, if available in the project or CI (Semgrep, CodeQL, Fortify, Sonar security
    rules). Run it, or say it will run in CI. Triage each finding: true positive (fix it) or
    false positive (give the reason). Don't run tools that send code outside without asking.
-3. **Dependencies**: if the change added or bumped any, scan them (OSV-Scanner,
-   OWASP Dependency-Check, `npm audit`, etc.) and check the license.
+3. **Dependencies, development ones included**: scan the **whole** locked dependency set,
+   not only what this change added, since new CVEs appear in old versions. That means
+   runtime **and** development dependencies (dev/test groups, linters, test frameworks,
+   build plugins, pre-commit hooks), because dev tools run code on developers' machines
+   and in CI. Use OSV-Scanner, OWASP Dependency-Check, `npm audit` (without `--omit=dev`),
+   pip-audit on the dev group too, etc. Then:
+   - **CI actions**: pinned to a full commit SHA, from a trusted publisher, with the
+     least `permissions` they need (zizmor or actionlint if available)
+   - **Docker images**: pinned to a digest and scanned (Trivy)
+   - **Downloaded scripts and binaries**: fetched over HTTPS from the official source
+     and verified against a checksum, never `curl … | sh` unverified
+   - **Licences** of everything added or bumped, against the project's allowlist
+   Report the results split into runtime / development / CI and images.
 4. **Secrets scan** of the branch (gitleaks/trufflehog if installed, otherwise grep
    the diff for keys, tokens and passwords).
 
@@ -269,7 +280,7 @@ the minimum needed for this feature (its page and the `docs/README.md` index) an
 ### Quality & security
 - Build/tests: ✅ <n> tests, <coverage if measured>
 - Lint/static analysis: ✅ / notes
-- Security review: <findings or "no issues">, SAST: <tool/result>, deps: <result>
+- Security review: <findings or "no issues">, SAST: <tool/result>, deps: <runtime result> / <dev result> / <CI actions + images result>
 
 ### Documentation
 - <doc path>: <created / what changed>

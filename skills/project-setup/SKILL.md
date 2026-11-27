@@ -198,7 +198,8 @@ has history. Then:
    health/version endpoint or command) with one unit test and one integration test.
 4. The architecture-rule test encoding the Phase 3 dependency rules.
 5. The CI pipeline running every gate: `ci.yml` for build and quality, `security.yml`
-   for every security gate (push/PR + weekly schedule), both required checks.
+   for every security gate (push/PR + weekly schedule + `workflow_dispatch`), both
+   required checks.
 6. `AGENTS.md` (+ `CLAUDE.md` = `@AGENTS.md`): the exact commands (build, test module/all,
    format, lint, full check, run), a *CI only* section listing the gates that run only
    in CI and where to see their results, the architecture rules in brief, and a link to
@@ -227,6 +228,11 @@ a badly formatted line, an unused variable, a domain → adapter import, a fake 
 in a file, a dependency with a known CVE (once as a runtime and once as a **dev**
 dependency, to prove the scan covers both), a broken link in `docs/`, an invalid Mermaid block. Report the results as a table: gate → violation
 used → failed? → back to green?
+
+Prove the security workflow's own triggers too: once it's on the default branch, start
+it by hand (`gh workflow run security.yml`, ask before running it) and show the run
+green, then show it listed as active with its schedule (`gh workflow list`). The weekly
+run itself can't be triggered on demand: the manual run proves the same jobs work.
 
 If CI can't be run from here, say so, mark the CI-only gates as *not yet proven*, and give
 the exact steps to verify them on the first push.

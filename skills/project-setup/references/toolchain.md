@@ -121,7 +121,23 @@ Two workflows, always separate:
 
 **`security.yml`** (every security gate, in one place), on every push and pull request
 **and** on a weekly schedule, so new CVEs in old dependencies are noticed even when
-nobody touches the code. It doesn't rebuild or retest the project. Jobs in parallel:
+nobody touches the code, plus a manual trigger. It doesn't rebuild or retest the
+project. Triggers:
+
+```yaml
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # weekly, Monday 06:00 UTC
+  workflow_dispatch:       # manual "Run workflow" button / `gh workflow run security.yml`
+```
+
+The schedule only runs from the default branch, and GitHub disables it on public repos
+after 60 days without activity: say so in `AGENTS.md`, with how to check it
+(`gh workflow list`, `gh run list --workflow security.yml --event schedule`).
+
+Jobs in parallel:
 
 - SAST (Semgrep, CodeQL…)
 - SCA of runtime **and** development dependencies, plus licence check: the native

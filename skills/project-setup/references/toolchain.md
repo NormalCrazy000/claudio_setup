@@ -109,14 +109,33 @@ Go tool). Rules: [library-approval.md](library-approval.md#where-it-runs-local--
 
 ## CI pipeline shape
 
-Fast to slow, failing early:
+Two workflows, always separate:
+
+**`ci.yml`** (build and quality), on every push and pull request, fast to slow, failing early:
 
 1. Setup with cache (dependencies, build cache).
 2. Format check + lint + type check + docs checks (parallel).
 3. Unit tests + architecture-rule tests + coverage.
 4. Integration tests (containers).
-5. Security: SAST, SCA, secrets, container/IaC scan (parallel with 3–4 when possible).
-6. Build artefact / image (+ SBOM). Deploy stages only if they're in scope.
+5. Build artefact / image (+ SBOM). Deploy stages only if they're in scope.
 
-Every step that's a gate blocks the merge: make it a required check on the default branch.
-Scheduled run (e.g. weekly) of the SCA scan, so new CVEs in old dependencies are noticed.
+**`security.yml`** (every security gate, in one place), on every push and pull request
+**and** on a weekly schedule, so new CVEs in old dependencies are noticed even when
+nobody touches the code. It doesn't rebuild or retest the project. Jobs in parallel:
+
+- SAST (Semgrep, CodeQL…)
+- SCA of runtime **and** development dependencies, plus licence check: the native
+  scanner through the build tool (e.g. `./mvnw dependency-check:check`, `npm audit`) and/or
+  the CI-only one (OSV-Scanner)
+- secrets scan (gitleaks) over the history of the branch
+- container/IaC scan (Trivy, hadolint, Checkov) if there are Dockerfiles or IaC
+- workflow and action check (zizmor/actionlint: actions pinned to a SHA, least
+  `permissions`)
+
+On GitHub they are `.github/workflows/ci.yml` and `.github/workflows/security.yml`. On
+other providers use the equivalent: for GitLab, `.gitlab/ci/security.yml` included from
+`.gitlab-ci.yml`, with a weekly pipeline schedule.
+
+Every job that's a gate, in both workflows, blocks the merge: make it a required check on
+the default branch. A failure of the weekly run opens an issue or notifies the team, it
+doesn't wait for the next push.

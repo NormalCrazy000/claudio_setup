@@ -1,18 +1,22 @@
 ---
 name: feature-workflow
-description: End-to-end workflow for implementing a new feature like a disciplined engineer - clarify requirements, write a detailed plan split into small tasks, implement each task test-first (TDD red-green-refactor), run code-quality and security checks, then prepare a merge/pull request. Use when the user asks to build, add or implement a feature, user story or ticket, or says "new feature", "nuova feature", "implementa", "sviluppa". Not for one-line fixes, pure refactors or bug hunts (use systematic-debugging).
+description: End-to-end workflow for implementing a new feature like a disciplined engineer - clarify requirements, write a detailed plan split into small tasks, implement each task test-first (TDD red-green-refactor), run code-quality and security checks, update the project documentation (user-facing, developer, API, operations, diagrams), then prepare a merge/pull request. Use when the user asks to build, add or implement a feature, user story or ticket, or says "new feature", "nuova feature", "implementa", "sviluppa". Not for one-line fixes, pure refactors or bug hunts (use systematic-debugging).
 license: MIT
 ---
 
-# Feature workflow: plan → TDD → checks → merge request
+# Feature workflow: plan → TDD → checks → docs → merge request
 
-Six phases, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
+Phases 0–7, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
 user's explicit OK before continuing. Never skip a phase silently. If one doesn't apply,
 say why in one line.
 
 Keep a running state file at `docs/features/<slug>.md` (spec + plan + checklist), so the
-work survives a context reset or a switch of agent. If the harness has a task-list tool,
-mirror the plan's tasks there too.
+work survives a context reset or a switch of agent. In Phase 6 it becomes the feature's
+permanent documentation page. If the harness has a task-list tool, mirror the plan's
+tasks there too.
+
+The goal beyond the code: after every feature, `docs/` still describes the whole project
+correctly, for users, developers and operators.
 
 ---
 
@@ -44,6 +48,9 @@ Write in the state file:
   backward compatibility, migration.
 - **Security impact**: new inputs, trust boundaries, authn/authz changes, secrets,
   personal data, new dependencies. "None" is a valid answer, but it has to be stated.
+- **Documentation impact**: the docs this feature will create or change (its feature
+  page, `architecture.md`, `api/`, `operations/`, `overview.md`, new ADR), and the
+  diagrams to add or update.
 - **Risks and open questions**.
 
 ⛔ Present the spec and wait for approval. Changes requested → update → re-present.
@@ -151,7 +158,38 @@ If the related skills are installed, use them (`security-and-hardening`, `differ
 
 Report each finding with its severity and how it was resolved.
 
-## Phase 6: Merge request ⛔
+## Phase 6: Documentation
+
+Update `docs/` so it describes the project **as it is after this change**. Follow the
+structure the project already has (created by `project-setup`). If there is none, create
+the minimum needed for this feature (its page and the `docs/README.md` index) and say so.
+
+1. **Feature page**: rewrite the state file `docs/features/<slug>.md` following
+   [assets/feature-doc-template.md](assets/feature-doc-template.md):
+   - the user part: what it does, the flows, the business rules, examples, and a
+     sequence or flow diagram
+   - the developer part: how it's built, relative links to the main files and types,
+     extension points, and the acceptance criteria → tests mapping
+   - drop the plan and the checklist, which live on in the MR and in git history
+2. **Project docs touched by the change**, as declared in the spec's *Documentation impact*:
+   - `architecture.md`: modules, dependency rules, diagrams
+   - `api/`: OpenAPI/AsyncAPI specs, kept in sync with the code or regenerated from it
+   - `operations/`: new config and env vars, metrics, alerts, runbook steps, troubleshooting
+   - `overview.md`: the feature map and the glossary
+   - `docs/README.md`: the index
+   - a new ADR in `docs/adr/` if a significant decision was taken
+3. **Code docs**: doc comments (KDoc, Javadoc, JSDoc/TSDoc, docstrings, Go doc) on new or
+   changed **public** APIs, explaining the contract and the why, not restating the code.
+4. **Diagrams** in Mermaid inside the Markdown. Update the existing ones instead of adding
+   near-duplicates, and keep each diagram to one question (who calls what, in what
+   order, which states).
+5. **Check**: run the project's documentation checks (markdownlint, link check including
+   links to code files, Mermaid rendering, API spec lint: see `AGENTS.md`) and show them
+   green. If the project doesn't have these checks, at least verify by hand that every
+   relative link resolves and every Mermaid block renders, and say so.
+6. Commit: `docs(<scope>): <what>`.
+
+## Phase 7: Merge request ⛔
 
 1. Update the branch from the target (rebase or merge, following the repo convention)
    and re-run the full suite.
@@ -177,6 +215,10 @@ Report each finding with its severity and how it was resolved.
 - Lint/static analysis: ✅ / notes
 - Security review: <findings or "no issues">, SAST: <tool/result>, deps: <result>
 
+### Documentation
+- <doc path>: <created / what changed>
+- Doc checks: ✅ <markdownlint, links, Mermaid, API lint>
+
 ### Risks / rollout / rollback
 <feature flag, migration order, how to revert>
 
@@ -195,7 +237,7 @@ branch directly.**
 
 Never say "done", "works" or "passes" without showing the command output that proves
 it in this session. At the end, give a short summary: branch, commits, test count,
-check results, MR link, open follow-ups.
+check results, docs updated, MR link, open follow-ups.
 
 ## Project commands (detect, don't assume)
 

@@ -1,18 +1,18 @@
 ---
 name: feature-lite
-description: Chat-only workflow for building a feature when no tools can be installed - clarify requirements, write a spec, split the work into small tasks, implement each task test-first (TDD red-green-refactor), then run in-depth code-quality, static-analysis, security, dependency and documentation reviews done by the assistant itself by reading the code, with the user running tests in their IDE and pasting results back. Works in any chat (Microsoft Copilot Chat, a web chat) next to an IDE, with no linters, scanners, CI or git automation. Use only when the user explicitly asks for it ("feature lite", "feature-lite", "solo chat", "senza tool") or says the assistant can't run commands or read the project; with a terminal and the repo available, use feature-workflow instead. Not for one-line fixes or bug hunts.
+description: Chat-only workflow for building a small feature as a single task when no tools can be installed - clarify requirements, write a short spec, implement it test-first (TDD red-green-refactor), then run in-depth code-quality, static-analysis, security, dependency and documentation reviews done by the assistant itself by reading the code, with the user running tests in their IDE and pasting results back. Works in any chat (Microsoft Copilot Chat, a web chat) next to an IDE, with no linters, scanners, CI or git automation. Use only when the user explicitly asks for it ("feature lite", "feature-lite", "solo chat", "senza tool") or says the assistant can't run commands or read the project; with a terminal and the repo available, use feature-workflow instead. Not for one-line fixes, bug hunts or features big enough to need a plan split into tasks.
 license: MIT
 ---
 
-# Feature lite: spec → plan → TDD → reviews, in a chat
+# Feature lite: spec → TDD → reviews, in a chat
 
-A standalone workflow for building a feature when you have a chat and an IDE, but can't
-install or run tools: no formatter, linter, static analyser, security scanner or CI.
-**The checks those tools would do are done by you, the assistant, by reading the code**,
-as thoroughly as a careful senior reviewer. The user copies the code into the IDE, runs
-it and pastes the output back.
+A standalone workflow for building a **small feature as a single task** when you have a
+chat and an IDE, but can't install or run tools: no formatter, linter, static analyser,
+security scanner or CI. **The checks those tools would do are done by you, the
+assistant, by reading the code**, as thoroughly as a careful senior reviewer. The user
+copies the code into the IDE, runs it and pastes the output back.
 
-Phases 0–6, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
+Phases 0–5, always in order. **Gates** (⛔) mean: stop, show the result and wait for the
 user's explicit OK before continuing. Never skip a phase silently; if one doesn't apply,
 say why in one line.
 
@@ -37,15 +37,16 @@ say why in one line.
   Give the whole file when it's new or short; for a change to a long file, give the
   whole function or class being changed and say exactly where it goes. No `...` hiding
   code the user needs.
-- **One step per message.** One task phase (RED, GREEN, REFACTOR) at a time, so the
-  user never has to apply two steps before running anything.
+- **One step per message.** One TDD step (RED, GREEN, REFACTOR) at a time, so the user
+  never has to apply two steps before running anything.
 - **No new libraries without asking.** If the feature needs one, give its name, the
   version, why it's needed, its licence and what you know about its maintenance and
-  known vulnerabilities (Phase 4.3), then wait for a yes. Prefer what the project
+  known vulnerabilities (Phase 3.3), then wait for a yes. Prefer what the project
   already uses; "no new library" is a valid answer.
-- **The plan lives in the chat.** Keep the task checklist up to date and repeat it
-  (short form) at the start of each task, so the conversation can be resumed in a new
-  chat by pasting the last checklist and the spec.
+- **Single task.** The request is implemented in one pass, with no plan split into
+  tasks. If it turns out too big for that (several components, many acceptance
+  criteria, a migration), say so at the spec and suggest splitting it into separate
+  requests or using feature-workflow.
 
 ---
 
@@ -58,7 +59,7 @@ say why in one line.
    - the files or modules the feature will touch, or a similar existing feature to
      copy the style from, pasted
    - the dependency manifest if relevant (`pom.xml`, `build.gradle`, `package.json`,
-     `requirements.txt`, `.csproj`…), for versions and for Phase 4.3
+     `requirements.txt`, `.csproj`…), for versions and for Phase 3.3
    - project conventions (naming, layering, error handling, logging, code style)
    - what the IDE offers: compiler warnings, inspections/code analysis, formatter,
      coverage
@@ -69,77 +70,40 @@ say why in one line.
 
 ## Phase 1: Spec ⛔
 
-Write the spec:
+Write a short spec:
 
 - **Goal**: the user-visible outcome.
 - **Acceptance criteria**: numbered (`AC-1`, `AC-2`…), testable, Given/When/Then where
   useful. Each will map to at least one test.
 - **Non-goals**.
-- **Design**: components touched, new types and functions with their signatures, data
-  or schema changes, config, backward compatibility, migration. Check it against the
+- **Design**: files to create or change, new types and functions with their
+  signatures, data or config changes, backward compatibility. Check it against the
   conventions and layering of the pasted code; if it has to break one, say why.
 - **Security impact**: new inputs and where they come from, trust boundaries crossed,
   authentication/authorisation, secrets, personal data, outbound calls. For each, the
   risk and how the design handles it. "None" is a valid answer, but it has to be stated.
 - **New libraries**: each one with version, reason, licence, or "none".
+- **Tests**: the test names you will write, each with the AC it covers.
 - **Risks and open questions**.
 
 ⛔ Present the spec and wait for approval. Changes requested → update → re-present.
 
-## Phase 2: Plan ⛔
+## Phase 2: Implement, strictly TDD
 
-Split the work into **small tasks**: one behaviour each, small enough to fit in a couple
-of messages, each leaving the code compiling and the tests green. Order them so each
-builds on a working state: core logic first, then adapters (DB, HTTP, UI), then wiring
-and config.
-
-For each task:
-
-```
-### T<n>: <behaviour in one line>
-- Covers: AC-<x>
-- Files: <paths to create/modify>
-- Test first: <test name + the assertion that must fail now>
-- Notes: <only what isn't obvious>
-```
-
-Add a last task **T-final: integration/end-to-end test** covering the main acceptance
-path, if the project has such tests.
-
-Finish with the checklist:
-
-```
-- [ ] T1 <title>
-- [ ] T2 <title>
-…
-```
-
-⛔ Present the plan and wait for approval.
-
-## Phase 3: Implement, task by task, strictly TDD
-
-For **each** task, in order:
-
-1. **RED**: give the test only, and how to run it. Tell the user which failure you
-   expect (which assertion, which message). Wait for the output.
-   - It fails for the expected reason → go on.
-   - It doesn't compile because the type or function doesn't exist yet → acceptable
-     only for that reason; give the empty stub (signature only, no logic) so it
-     compiles and fails on the assertion, then ask to re-run.
-   - It passes, or fails for another reason → the test or the setup is wrong. Fix it
-     before writing any production code.
-2. **GREEN**: give the **minimum** production code that makes the test pass. Ask the
-   user to run that test and then the tests of the touched module. Wait for the output:
+1. **RED**: give the tests from the spec only, and how to run them. Tell the user which
+   failure you expect for each (which assertion, which message). Wait for the output.
+   - They fail for the expected reason → go on.
+   - They don't compile because the type or function doesn't exist yet → acceptable
+     only for that reason; give the empty stubs (signatures only, no logic) so they
+     compile and fail on the assertions, then ask to re-run.
+   - A test passes, or fails for another reason → the test or the setup is wrong. Fix
+     it before writing any production code.
+2. **GREEN**: give the **minimum** production code that makes the tests pass. Ask the
+   user to run them and then the tests of the touched module. Wait for the output:
    everything green before going on.
 3. **REFACTOR**: if there's duplication, a bad name or a pattern the project already
    has, give the cleanup and ask to re-run. No new behaviour in this step. Nothing to
    improve → say so in one line and skip it.
-4. **Quick check of the task's code**: before closing, re-read what you wrote in this
-   task against the checklists of Phase 4.2 (bugs) and 4.4 (security) and fix what you
-   find now, with a re-run. Ask the user for any compiler or IDE warning on the touched
-   files.
-5. **Close the task**: tick it in the checklist, show the updated checklist, and suggest
-   a commit message (`feat(<scope>): <behaviour>`, `test: …`, `refactor: …`).
 
 Rules:
 - **No production code without a failing test that demands it.** Exceptions only for
@@ -159,27 +123,27 @@ Rules:
 
   Describe the contract and the intent, not the implementation line by line.
 - Respect the language version the user stated: no API or syntax newer than that.
-- If a task turns out bigger or different than planned, **stop and re-plan** with the
-  user instead of improvising.
+- If the work turns out bigger or different than the spec, **stop and update the
+  spec** with the user instead of improvising.
 - The same failure twice: stop guessing. Ask for the full error, the relevant code and
   what the user changed, find the root cause, then propose a fix.
 
-## Phase 4: Full review of the change
+## Phase 3: Full review of the change
 
-When all tasks are done, ask the user to paste the **current version** of every file
-the feature created or changed (what is in the IDE, not what is in the chat: they may
-have edited it), and to run the **full test suite** and paste the summary. Anything red
-is fixed first. Then review the whole change, in this order. For each check, say what you
-looked at; never write "OK" for a check you couldn't do (say what's missing instead).
+Ask the user to paste the **current version** of every file the feature created or
+changed (what is in the IDE, not what is in the chat: they may have edited it), and to
+run the **full test suite** and paste the summary. Anything red is fixed first. Then
+review the whole change, in this order. For each check, say what you looked at; never
+write "OK" for a check you couldn't do (say what's missing instead).
 
-### 4.1 What the IDE can tell
+### 3.1 What the IDE can tell
 
 Ask the user to run, on the changed files, whatever the IDE has: build with all compiler
 warnings, inspections/code analysis, formatter (or "reformat code"), "optimize imports",
 coverage of the new tests. Triage everything they paste: fix it or explain why it's a
 false positive.
 
-### 4.2 Static analysis by reading
+### 3.2 Static analysis by reading
 
 Go through the code as a static analyser would, with these checks:
 
@@ -203,7 +167,7 @@ Go through the code as a static analyser would, with these checks:
   example `Optional.get()` without check in Java, mutable default arguments in Python,
   floating promises in TypeScript, `defer` in loops in Go).
 
-### 4.3 Dependencies
+### 3.3 Dependencies
 
 For every library the feature added or bumped, and for the dependencies in the pasted
 manifest that the feature uses:
@@ -220,7 +184,7 @@ manifest that the feature uses:
 You don't run a scanner here, so the result is "no known issues as of my knowledge,
 to verify on <source>", never "clean".
 
-### 4.4 Security review by reading
+### 3.4 Security review by reading
 
 On the change, the checks a SAST tool and a security reviewer would do:
 
@@ -241,7 +205,7 @@ On the change, the checks a SAST tool and a security reviewer would do:
 Report each finding with its **severity** (critical / high / medium / low), the line, a
 concrete attack or failing input, and the fix.
 
-### 4.5 Test quality
+### 3.5 Test quality
 
 - every acceptance criterion maps to at least one test (give the table)
 - for each important test, ask "would it fail if I broke the code in the obvious way?"
@@ -250,9 +214,9 @@ concrete attack or failing input, and the fix.
 - edge cases from the spec covered, error paths covered, no test that depends on time,
   order or the environment without control
 
-### 4.6 Doc comments
+### 3.6 Doc comments
 
-Every new or changed type and function documented as in Phase 3, and the docs still
+Every new or changed type and function documented as in Phase 2, and the docs still
 match the code (parameter names, return values, exceptions).
 
 ### Report ⛔
@@ -267,7 +231,7 @@ line, the problem, the fix. ⛔ Ask which ones to fix; apply the fixes one at a 
 **test first when the fix changes behaviour** (a failing test for the bug, then the fix),
 and ask the user to re-run the full suite at the end.
 
-## Phase 5: Documentation
+## Phase 4: Documentation
 
 Ask whether the project keeps docs (README, a `docs/` folder, a wiki) and which page to
 update. Then give, ready to paste:
@@ -283,9 +247,10 @@ update. Then give, ready to paste:
 
 If the project keeps no docs, say so and give at least the feature page.
 
-## Phase 6: Wrap-up
+## Phase 5: Wrap-up
 
-Give a summary the user can reuse as a PR description or a note:
+Suggest a commit message (`feat(<scope>): <behaviour>`), then give a summary the user
+can reuse as a PR description or a note:
 
 ```
 ## <type>: <title>

@@ -9,11 +9,11 @@ because `feature-lite` must stay a single self-contained file (it's pasted as-is
 chats with no file access, such as Microsoft Copilot Chat):
 
 - Spec (acceptance criteria, non-goals, design, security impact)
-- Plan (task format, ordering, T-final)
 - TDD rules (RED/GREEN/REFACTOR, no production code without a failing test, test naming)
 - Doc-comment rules
 - Review-by-reading checklists (static analysis, security, mental mutation of tests)
 
 When you change one of these in either skill, apply the same change to the other in
-the same commit, adapted to its setting (with tools vs. chat-only). `feature-lite` must
+the same commit, adapted to its setting (with tools vs. chat-only). `feature-lite` has no plan
+phase on purpose: it runs a small feature as a single task. `feature-lite` must
 never link to other files.

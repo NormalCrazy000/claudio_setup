@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dev-workflow",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Disciplined dev workflow: project-setup (architecture, stack, lint/static/security toolchain, walking skeleton), feature-workflow (spec, plan, TDD, checks, merge request) and feature-lite (single-task spec, TDD and reviews done by reading, in a chat with no tooling).",
   "author": {
     "name": "normalcrazy"

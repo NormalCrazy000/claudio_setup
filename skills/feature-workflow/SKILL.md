@@ -70,9 +70,8 @@ correctly, for users, developers and operators.
    questions below with three options: add it now (with its library card; for the
    doc-comment lint see [references/code-docs.md](references/code-docs.md)), run
    `project-setup` to complete the toolchain, or go on without it (the check is then
-   done by hand in Phases 4–6 and noted in the MR). A gate added now is recorded like
-   in `project-setup`: its command (or the *CI only* entry) in `AGENTS.md`, its row in
-   the gates table of `docs/architecture.md` and in `docs/dependencies.md`.
+   done by hand in Phases 4–6 and noted in the MR). A gate added now is recorded as
+   `project-setup` records it (`AGENTS.md`, `docs/architecture.md`, `docs/dependencies.md`).
 5. Check the git state: clean working tree, current branch, default/target branch.
    Create the branch (or follow the repo convention, if it has one):
    - from an issue or ticket: `feature/<id>-<short-slug>`, the slug taken from its title
@@ -147,11 +146,9 @@ For **each** task, in order:
    the tests of the touched module. All green, with the output shown.
 3. **REFACTOR**: remove duplication, improve names, apply existing patterns. Re-run and stay
    green. No new behaviour in this step.
-4. **DOCUMENT**: now that the code is stable, write or update the doc comments of every
-   type, function and method the task added or changed, in the **language's official
-   format** (Javadoc, KDoc, docstrings, TSDoc…, see
-   [references/code-docs.md](references/code-docs.md)). Re-run the doc-comment lint if the
-   project has one.
+4. **DOCUMENT**: now that the code is stable, write or update the doc comments of what
+   the task added or changed, following the doc-comment rule below. Re-run the
+   doc-comment lint if the project has one.
 5. **Commit**: one commit per task, conventional message
    (`feat(<scope>): <behaviour>`, `test: …`, `refactor: …`), code and its doc comments
    together. Tick the task in the state file.
@@ -164,8 +161,10 @@ Rules:
   (`rejectsOrderWhenStockIsInsufficient`).
 - Cover the edge cases from the spec: nulls/empty, limits, errors, concurrency or ordering
   where relevant (async consumers, retries, idempotency).
-- **No undocumented production code.** Someone reading a single method must understand
-  what it does without reading its body or its callers:
+- **No undocumented production code.** Every new or changed type, function and method
+  gets a doc comment in the **language's official format** (Javadoc, KDoc, docstrings,
+  TSDoc…, see [references/code-docs.md](references/code-docs.md)). Someone reading a
+  single method must understand what it does without reading its body or its callers:
   - public/exported API: a summary, plus every parameter, the return value, the errors
     or exceptions it throws, side effects, thread safety where relevant, and an example
     when the usage isn't obvious
@@ -176,9 +175,7 @@ Rules:
 
   The doc describes the **contract and the intent**, not the implementation line by line.
   If the code changes, its doc changes in the same commit.
-- Install only the libraries approved in Phase 1, at the approved version. If a task
-  turns out to need one that wasn't approved, **stop**, present its library card and ask
-  before adding it.
+- A task that needs a library not approved in Phase 1: **stop** and ask with its card.
 - If a task turns out bigger or different than planned, **stop and re-plan** with the user
   instead of improvising.
 - Stuck after two attempts on the same failure: stop guessing. Investigate the root cause
@@ -195,33 +192,14 @@ Run on the whole change (`git diff <target>...HEAD`), and fix before moving on:
 4. **Coverage of the new code** if the repo measures it. Every acceptance criterion is
    mapped to at least one test, and you list the mapping.
 5. **Doc comments**: run the doc-comment lint and the official doc generator if the
-   project has them (`javadoc -Xdoclint`, Dokka, `cargo doc`, TypeDoc…, see
-   [references/code-docs.md](references/code-docs.md)). Then check by hand that every
-   new or changed type and function in the diff is documented and that the docs still
+   project has them (`javadoc -Xdoclint`, Dokka, `cargo doc`, TypeDoc…). Then check by
+   hand that the diff follows the doc-comment rule of Phase 3 and that the docs still
    match the code (parameters, return values, exceptions).
-6. **Self-review of the diff** on five axes:
-   - correctness (edge cases, error paths, concurrency, resource cleanup)
-   - readability (names, size of methods, comments explaining why)
-   - design (fits existing patterns, no needless abstraction, no dead code)
-   - performance (N+1 queries, blocking calls on async threads, unbounded memory or queues)
-   - operability (logging, metrics, config, backward compatibility)
-
-   Then read the diff as a static analyser would, for what the tools above miss:
-   - logic: off-by-one and boundaries, null dereferences, wrong equality (reference vs
-     value), integer overflow, floating point for money, time zones and locale
-   - error handling: swallowed or over-broad exceptions, lost causes, state left
-     half-updated, retries without limit or idempotency
-   - resources: streams, connections, locks not closed on every path, missing timeouts,
-     unbounded collections, caches or queues
-   - concurrency: shared mutable state, check-then-act, blocking calls on async threads
-   - language pitfalls of the version in use (`Optional.get()` unchecked, mutable
-     default arguments, floating promises, `defer` in loops…)
-   - **test strength**: for each important test, a mental mutation (invert a condition,
-     shift a boundary, drop a branch): would it fail? A test that would still pass is
-     too weak, so strengthen it
-
-   Also remove debug leftovers, commented-out code and unrelated changes. Remove
-   `TODO` comments in the code: move each one to an issue or to `TODO.md`.
+6. **Self-review of the diff**, reading it as a static analyser and a reviewer would,
+   for what the tools above miss: go through the *static analysis* and *test strength*
+   lists of [references/review-checklists.md](references/review-checklists.md). Fix
+   what you find: remove debug leftovers, commented-out code and unrelated changes, and
+   move each `TODO` in the code to an issue or to `TODO.md`.
 
 Report the results as a table (check → command → result). Anything not fixed must be
 justified.
@@ -231,25 +209,11 @@ justified.
 The review and SAST focus on what this diff introduces; the dependency scan covers the
 whole project.
 
-1. **Manual review of the diff**:
-   - input validation at trust boundaries
-   - injection (SQL/JPQL, command, LDAP, path traversal, template, log injection)
-   - unsafe deserialization
-   - authn/authz on new endpoints or handlers
-   - secrets in code or config
-   - personal data or credentials in logs
-   - error messages leaking internals
-   - TLS/crypto misuse
-   - SSRF on outbound calls
-   - resource exhaustion (unbounded input, missing timeouts, regexes open to ReDoS)
-   - access to other users' data through ids taken from the input (IDOR), and open
-     redirects
-   - XSS in anything rendered, XXE in XML parsing, file uploads (type, size, path)
-
-   This review finds what SAST misses (authorisation, business logic), so it's done
-   even when SAST is clean. Each finding gets a concrete attack or failing input, the
-   line, and whether it's **certain** or **to verify** (it depends on code or runtime
-   behaviour not in the diff).
+1. **Manual review of the diff** with the *security review* list of
+   [references/review-checklists.md](references/review-checklists.md). It finds what
+   SAST misses (authorisation, business logic), so it's done even when SAST is clean.
+   Each finding is reported as that reference says (severity, certain or to verify,
+   line, concrete attack, fix).
 2. **SAST**, if the project has it (Semgrep, CodeQL, Fortify, Sonar security rules):
    locally if native to the build, otherwise from the branch's `security.yml` run.
    Triage each finding: true positive (fix it) or false positive (give the reason).
@@ -293,12 +257,12 @@ the minimum needed for this feature (its page and the `docs/README.md` index) an
    - the developer part: how it's built, relative links to the main files and types,
      extension points, and the acceptance criteria → tests mapping
    - drop the plan and the checklist, which live on in the MR and in git history
-2. **Project docs touched by the change**, as declared in the spec's *Documentation impact*:
-   - `architecture.md`: modules, dependency rules, diagrams
-   - `api/`: OpenAPI/AsyncAPI specs, kept in sync with the code or regenerated from it
-   - `operations/`: new config and env vars, metrics, alerts, runbook steps, troubleshooting
-   - `overview.md`: the feature map and the glossary
-   - `docs/README.md`: the index
+2. **Project docs touched by the change**, as declared in the spec's *Documentation
+   impact*, each fact in the file that
+   [project-setup's docs structure](../project-setup/assets/docs-structure.md) gives it
+   (`architecture.md`, `api/` specs kept in sync with the code, `operations/` with new
+   config, env vars, metrics and alerts, `overview.md` with the feature map and
+   glossary, the `docs/README.md` index). Two have rules of their own:
    - `dependencies.md`: a row for every external library, tool, plugin, hook, CI action,
      image or script the change added, replaced or removed (if the project has no such
      file, create it from

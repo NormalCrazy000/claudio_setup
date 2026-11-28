@@ -13,16 +13,11 @@ Phases 0–6, always in order. **Gates** (⛔) mean: stop, show the result and w
 user's explicit OK before continuing. Never skip a phase silently. If one doesn't apply,
 say why in one line.
 
-**Outputs** (the contract with `feature-workflow`):
-- `docs/architecture.md`: the living architecture document ([template](assets/architecture-template.md)).
-- `docs/adr/NNNN-<slug>.md`: one Architecture Decision Record per significant choice ([template](assets/adr-template.md)).
-- `docs/dependencies.md`: the list of every external library, dev tool, build plugin,
-  hook, CI action, Docker image and downloaded script the project uses
-  ([template](assets/dependencies-template.md)).
-- The rest of the `docs/` skeleton (index, overview, features, API, operations), which
-  every feature then fills in ([structure](assets/docs-structure.md)).
-- `TODO.md` in the repo root: the user's list of things to do in the future
-  ([template](assets/todo-template.md)).
+**Outputs** (the contract with `feature-workflow`; Phase 5 says how each is made):
+- `docs/architecture.md` and one ADR per significant choice in `docs/adr/`.
+- `docs/dependencies.md`: everything external the project uses.
+- The rest of the `docs/` skeleton, which every feature then fills in.
+- `TODO.md` in the repo root: the user's list of things to do in the future.
 - `AGENTS.md`: the project's commands and rules for agents. `CLAUDE.md` contains just
   `@AGENTS.md`, so Claude Code, Codex and pi all read the same file.
 - The scaffold: build files, empty module structure, tool configs, CI (`ci.yml` +
@@ -69,7 +64,8 @@ say why in one line.
 
 ## Phase 1: Requirements and quality attributes ⛔
 
-Write the first sections of `docs/architecture.md`: context and goal, users and the
+Write the first sections of `docs/architecture.md`
+([template](assets/architecture-template.md)): context and goal, users and the
 main use cases (names only, no detail: those become features), the quality attributes
 ranked with a **measurable** target where possible ("p95 < 200 ms at 50 rps", not
 "fast"), constraints, non-goals.
@@ -87,7 +83,8 @@ stack if any:
 - The choice, its consequences, and what would make you revisit it.
 - The current stable version, checked, not remembered.
 
-Write one ADR per decision. Small coupled choices can share an ADR.
+Write one ADR per decision ([template](assets/adr-template.md)). Small coupled choices
+can share an ADR.
 
 ⛔ Present a summary table (decision → choice → main reason) with links to the ADRs and
 wait for approval. Then, for every external library among the choices (framework, ORM,
@@ -210,22 +207,12 @@ has history. Then:
     and the format simple, and never delete items the user wrote without asking.
 
 **Prove the gates.** Run the full local check and show it green. Then, for each gate,
-introduce a deliberate violation, run it, **show it failing**, and revert the violation.
-Native gates are proven locally; CI-only gates on a CI run of a throwaway branch carrying
-the violations (ask before pushing it), then delete that branch locally and on the
-remote. Examples: a badly formatted line, an unused variable, a domain → adapter import,
-a dependency with a known CVE (once as a runtime and once as a **dev** dependency, to
-prove the scan covers both), a broken link in `docs/`, an invalid Mermaid block. For the
-secrets gate use a random high-entropy value with no provider format (e.g.
-`api_key = "<32 random characters>"`, caught by gitleaks' generic rule), never a
-provider-shaped key such as an AWS one: the host's push protection would block the push
-or raise an alert. Report the results as a table: gate → violation used → failed? →
-back to green?
-
-Prove the security workflow's own triggers too: once it's on the default branch, start
-it by hand (`gh workflow run security.yml`, ask before running it) and show the run
-green, then show it listed as active with its schedule (`gh workflow list`). The weekly
-run itself can't be triggered on demand: the manual run proves the same jobs work.
+introduce a deliberate violation, run it, **show it failing**, and revert the violation:
+native gates locally, CI-only gates on a throwaway branch (ask before pushing it). Then
+prove the security workflow's own triggers. The violations to use, the throwaway branch
+and the trigger check are in
+[the toolchain reference](references/toolchain.md#proving-the-gates). Report the results
+as a table: gate → violation used → failed? → back to green?
 
 If CI can't be run from here, say so, mark the CI-only gates as *not yet proven*, and give
 the exact steps to verify them on the first push.

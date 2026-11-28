@@ -157,12 +157,16 @@ Go through the code as a static analyser would, with these checks:
   missing timeouts, unbounded collections, caches or queues.
 - **Concurrency** where relevant: shared mutable state, races, check-then-act, blocking
   calls on async or UI threads, deadlock-prone lock ordering.
+- **Performance**: N+1 queries, work repeated inside loops, unbounded memory.
+- **Design**: fits the existing patterns and layering, no needless abstraction.
+- **Operability**: logging (useful, structured, no personal data), metrics, config,
+  backward compatibility.
 - **Dead and leftover code**: unused variables, parameters, imports and branches,
   commented-out code, debug prints, `TODO`s (move each to the summary's follow-ups).
 - **Complexity**: functions longer than about 30–40 lines or with deep nesting, many
   parameters, duplicated logic: propose the split.
-- **Style**: naming and formatting consistent with the pasted project code, as a
-  formatter and a style linter would enforce.
+- **Readability and style**: names, comments that explain why, formatting consistent
+  with the pasted project code, as a formatter and a style linter would enforce.
 - **Language pitfalls**: the known traps of the language and version in use (for
   example `Optional.get()` without check in Java, mutable default arguments in Python,
   floating promises in TypeScript, `defer` in loops in Go).
@@ -202,14 +206,14 @@ On the change, the checks a SAST tool and a security reviewer would do:
 - resource exhaustion: unbounded input, missing timeouts, regexes vulnerable to ReDoS
 - file uploads and downloads: type, size, storage path
 
-Report each finding with its **severity** (critical / high / medium / low), the line, a
-concrete attack or failing input, and the fix.
+Report each finding with its **severity** (critical / high / medium / low), whether it's
+**certain** or **to verify**, the line, a concrete attack or failing input, and the fix.
 
 ### 3.5 Test quality
 
 - every acceptance criterion maps to at least one test (give the table)
 - for each important test, ask "would it fail if I broke the code in the obvious way?"
-  (inverted condition, off-by-one, missing branch) — a mental mutation test. A test
+  (inverted condition, off-by-one, missing branch): a mental mutation test. A test
   that would still pass is too weak: strengthen it
 - edge cases from the spec covered, error paths covered, no test that depends on time,
   order or the environment without control

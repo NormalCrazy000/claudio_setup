@@ -16,6 +16,7 @@ tools are CI only: prefer a native equivalent when one exists.
 - Go
 - Cross-cutting (any stack)
 - CI pipeline shape
+- Proving the gates
 
 ## JVM: Java
 
@@ -175,3 +176,29 @@ created in the project's *Build → Pipeline schedules* page, or with
 `glab schedule create --cron "0 6 * * 1" --ref main --description weekly`; give the user
 that step and check it with `glab schedule list`. The failure issue is created with
 `glab issue create` and a project access token with the `api` scope.
+
+## Proving the gates
+
+Every gate is shown to fail on a deliberate violation, then to pass again once it's
+reverted (project-setup, Phase 5).
+
+**Violations to use**, one per gate:
+- formatter: a badly formatted line
+- linter / static analysis: an unused variable
+- architecture rules: a domain → adapter import
+- dependency scan: a dependency with a known CVE, once as a runtime and once as a
+  **dev** dependency, to prove the scan covers both
+- docs checks: a broken link in `docs/`, an invalid Mermaid block
+- secrets scan: a random high-entropy value with no provider format (e.g.
+  `api_key = "<32 random characters>"`, caught by gitleaks' generic rule), never a
+  provider-shaped key such as an AWS one: the host's push protection would block the
+  push or raise an alert
+
+**Where**: native gates locally. CI-only gates on a CI run of a throwaway branch carrying
+the violations (ask before pushing it), then delete that branch locally and on the
+remote.
+
+**The security workflow's own triggers**: once it's on the default branch, start it by
+hand (`gh workflow run security.yml`, ask before running it) and show the run green,
+then show it listed as active with its schedule (`gh workflow list`). The weekly run
+itself can't be triggered on demand: the manual run proves the same jobs work.

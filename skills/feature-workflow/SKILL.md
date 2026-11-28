@@ -206,6 +206,20 @@ Run on the whole change (`git diff <target>...HEAD`), and fix before moving on:
    - performance (N+1 queries, blocking calls on async threads, unbounded memory or queues)
    - operability (logging, metrics, config, backward compatibility)
 
+   Then read the diff as a static analyser would, for what the tools above miss:
+   - logic: off-by-one and boundaries, null dereferences, wrong equality (reference vs
+     value), integer overflow, floating point for money, time zones and locale
+   - error handling: swallowed or over-broad exceptions, lost causes, state left
+     half-updated, retries without limit or idempotency
+   - resources: streams, connections, locks not closed on every path, missing timeouts,
+     unbounded collections, caches or queues
+   - concurrency: shared mutable state, check-then-act, blocking calls on async threads
+   - language pitfalls of the version in use (`Optional.get()` unchecked, mutable
+     default arguments, floating promises, `defer` in loops…)
+   - **test strength**: for each important test, a mental mutation (invert a condition,
+     shift a boundary, drop a branch): would it fail? A test that would still pass is
+     too weak, so strengthen it
+
    Also remove debug leftovers, commented-out code and unrelated changes. Remove
    `TODO` comments in the code: move each one to an issue or to `TODO.md`.
 
@@ -227,7 +241,15 @@ whole project.
    - error messages leaking internals
    - TLS/crypto misuse
    - SSRF on outbound calls
-   - resource exhaustion (unbounded input, missing timeouts)
+   - resource exhaustion (unbounded input, missing timeouts, regexes open to ReDoS)
+   - access to other users' data through ids taken from the input (IDOR), and open
+     redirects
+   - XSS in anything rendered, XXE in XML parsing, file uploads (type, size, path)
+
+   This review finds what SAST misses (authorisation, business logic), so it's done
+   even when SAST is clean. Each finding gets a concrete attack or failing input, the
+   line, and whether it's **certain** or **to verify** (it depends on code or runtime
+   behaviour not in the diff).
 2. **SAST**, if the project has it (Semgrep, CodeQL, Fortify, Sonar security rules):
    locally if native to the build, otherwise from the branch's `security.yml` run.
    Triage each finding: true positive (fix it) or false positive (give the reason).

@@ -76,7 +76,7 @@ anyone the moment it's pushed. Deleting a commit doesn't unpublish it.
 - A ruleset or branch protection on the default branch: PR required, at least one
   approving review, the required checks of both workflows, no force-push, no deletion,
   conversations resolved. Admins included, unless the user says otherwise.
-- A tag ruleset for release tags, if there are releases.
+- A tag ruleset for release tags, if there are releases ([release](release.md#tags)).
 
 **Supply chain, stricter**
 - OpenSSF Scorecard action in `security.yml` (weekly + push to the default branch),

@@ -47,6 +47,7 @@ Enforced by: <ArchUnit / Konsist / import-linter / dependency-cruiser / depguard
 - Logging and observability:
 - API style and versioning:
 - Persistence and migrations:
+- Versioning and releases: <scheme, how a release is cut, where it's published, ADR>
 
 ## 8. Testing strategy
 | Level | Scope | Framework | Location | Runs in |

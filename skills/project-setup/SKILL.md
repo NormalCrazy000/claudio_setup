@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Defines and scaffolds the architecture a project will be built on, before any feature exists - requirements and quality attributes, technology choices recorded as ADRs, architectural style and module boundaries, testing strategy, and the full toolchain (formatter, linters, static analysis, type checking, SAST, dependency and secrets scanning, coverage, pre-commit, CI), the docs/ skeleton with its checks, then a walking skeleton that proves every check runs and fails when it should. Use when the user wants to start, bootstrap or scaffold a new project, choose the tech stack, define the architecture, set up lint/static analysis/security tooling or CI, or says "nuovo progetto", "imposta il progetto", "architettura", "scegli le tecnologie", "configura lint e analizzatori". Also for auditing and completing the setup of an existing repo. Not for implementing features (use feature-workflow).
+description: Defines and scaffolds the architecture a project will be built on, before any feature exists - requirements and quality attributes, technology choices recorded as ADRs, architectural style and module boundaries, testing strategy, and the full toolchain (formatter, linters, static analysis, type checking, SAST, dependency and secrets scanning, coverage, pre-commit, CI, versioning and releases), the docs/ skeleton with its checks, then a walking skeleton that proves every check runs and fails when it should. Use when the user wants to start, bootstrap or scaffold a new project, choose the tech stack, define the architecture, set up lint/static analysis/security tooling or CI, or says "nuovo progetto", "imposta il progetto", "architettura", "scegli le tecnologie", "configura lint e analizzatori". Also for auditing and completing the setup of an existing repo. Not for implementing features (use feature-workflow).
 license: MIT
 ---
 
@@ -23,7 +23,9 @@ say why in one line.
 - For a public repo: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODEOWNERS` and the
   host's security settings ([repo visibility](references/repo-visibility.md)).
 - The scaffold: build files, empty module structure, tool configs, CI (`ci.yml` +
-  `security.yml`), a walking-skeleton test.
+  `security.yml`, + `release.yml` if the project releases), a walking-skeleton test.
+- If the project releases: `CHANGELOG.md`, the version scheme and the release tool
+  ([release](references/release.md)).
 
 **Hard rules:**
 - No feature code. The only production code allowed is the walking skeleton
@@ -66,6 +68,10 @@ say why in one line.
      Always ask, even when the remote already exists (it can change). Public, "public
      later" and "not sure" get the stricter rules of
      [references/repo-visibility.md](references/repo-visibility.md) from day one
+   - **releases**: will the project publish versions (a library to a registry, a CLI
+     binary, an image, an app build), only be deployed, or never be released? How
+     should a release be cut (a release PR the user merges, on every push, by hand)?
+     See [references/release.md](references/release.md)
    - what is explicitly out of scope
 
 ## Phase 1: Requirements and quality attributes ⛔
@@ -90,7 +96,8 @@ stack if any:
 - The current stable version, checked, not remembered.
 
 Write one ADR per decision ([template](assets/adr-template.md)). Small coupled choices
-can share an ADR. Repository visibility and the project's own licence always get one.
+can share an ADR. Repository visibility, the project's own licence and the release
+strategy (version scheme, how a release is cut, where it's published) always get one.
 
 ⛔ Present a summary table (decision → choice → main reason) with links to the ADRs and
 wait for approval. Then, for every external library among the choices (framework, ORM,
@@ -154,6 +161,10 @@ Categories, none skipped silently:
     code), Mermaid rendering, API spec lint if there are OpenAPI/AsyncAPI specs, and the
     **doc-comment lint** in the language's official format, with the official generator
     in CI ([code-docs reference](../feature-workflow/references/code-docs.md))
+15. Release, if the project releases ([release reference](references/release.md)):
+    the release tool, Conventional Commits enforced by commitlint when the tool derives
+    the version from them, `release.yml`, tag rules. Never an automatic merge of the
+    release PR
 
 The toolchain reference has the details of each category: tools per stack, pinning,
 pre-commit managers, the two CI workflows.
@@ -224,6 +235,12 @@ has history. Then:
     `SECURITY.md`, `CONTRIBUTING.md`, `CODEOWNERS`), CI hardened against fork PRs, and
     the host settings given to the user as exact steps (ask before applying them). For
     a private repo, the `LICENSE` decision and the checks of what the plan includes.
+12. **Release setup**, if the project releases
+    ([references/release.md](references/release.md)): the version in its single source
+    of truth (read by the skeleton's version endpoint or `--version`), the release tool
+    config, commitlint, `CHANGELOG.md` (linked from `README.md` and `docs/README.md`),
+    `release.yml`, the tag rules given to the user as exact steps, and in `AGENTS.md`
+    how a release is cut. No real release during the setup.
 
 **Prove the gates.** Run the full local check and show it green. Then, for each gate,
 introduce a deliberate violation, run it, **show it failing**, and revert the violation:
@@ -231,7 +248,8 @@ native gates locally, CI-only gates on a throwaway branch (ask before pushing it
 prove the security workflow's own triggers. The violations to use, the throwaway branch
 and the trigger check are in
 [the toolchain reference](references/toolchain.md#proving-the-gates); for a public repo,
-add the checks in [repo visibility](references/repo-visibility.md#proving-the-public-repo-rules).
+add the checks in [repo visibility](references/repo-visibility.md#proving-the-public-repo-rules);
+if the project releases, the dry runs in [release](references/release.md#proving-the-release-setup).
 Report the results as a table: gate → violation used → failed? → back to green?
 
 If CI can't be run from here, say so, mark the CI-only gates as *not yet proven*, and give
@@ -241,7 +259,8 @@ the exact steps to verify them on the first push.
 
 1. Commit in logical steps (`chore: scaffold build`, `ci: add pipeline`,
    `docs: architecture and ADRs`…).
-2. Summary: repository visibility and the rules it added, stack and versions,
+2. Summary: repository visibility and the rules it added, the release strategy,
+   stack and versions,
    structure, gates and proof table, ADR list, known gaps
    and deferred decisions (each with a reason or an issue).
 3. Write the **first features** in a suggested order under *Next* in `TODO.md`, and the

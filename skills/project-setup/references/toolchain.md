@@ -96,7 +96,8 @@ tools are CI only: prefer a native equivalent when one exists.
 | Pre-commit | native to the stack only: husky + lint-staged (Node), pre-commit via uv (Python), a Gradle/Maven hook plugin or a plain `.git/hooks` script (JVM); fast native checks only |
 | Dependency updates | Renovate or Dependabot, grouped, automerge **off** (Renovate `automerge: false`; Dependabot never merges by itself): every PR waits for the user. Major bumps and new packages labelled `needs-approval` |
 | Editor consistency | `.editorconfig` |
-| Commits (optional) | Conventional Commits + commitlint |
+| Commits | Conventional Commits + commitlint: optional, **required** when the release tool derives the version from the commits ([release](release.md)) |
+| Release | release-please or changesets (release PR the user merges), semantic-release (release on push, only if the user wants it), or a documented script ([release](release.md)) |
 | SBOM (if required) | CycloneDX plugin for the ecosystem, Syft |
 | Markdown lint | markdownlint-cli2 |
 | Link check | lychee: `--offline` for relative links into docs and code in every run; online links only in the weekly run of `ci.yml` |
@@ -106,7 +107,8 @@ tools are CI only: prefer a native equivalent when one exists.
 
 ## CI pipeline shape
 
-Two workflows, always separate:
+Two workflows, always separate (plus `release.yml` if the project releases, with its own
+triggers: [release](release.md#the-release-workflow)).
 
 Both use the same triggers, so a pull request runs each workflow once, not twice:
 

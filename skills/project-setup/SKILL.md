@@ -20,6 +20,8 @@ say why in one line.
 - `TODO.md` in the repo root: the user's list of things to do in the future.
 - `AGENTS.md`: the project's commands and rules for agents. `CLAUDE.md` contains just
   `@AGENTS.md`, so Claude Code, Codex and pi all read the same file.
+- For a public repo: `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `CODEOWNERS` and the
+  host's security settings ([repo visibility](references/repo-visibility.md)).
 - The scaffold: build files, empty module structure, tool configs, CI (`ci.yml` +
   `security.yml`), a walking-skeleton test.
 
@@ -60,6 +62,10 @@ say why in one line.
    - data: kinds, volume, relational vs document vs time series, retention
    - integrations: external APIs, auth provider, messaging, payments
    - Git hosting and CI provider (GitHub Actions, GitLab CI…), monorepo or not
+   - **repository visibility**: public, private, or private now and public later?
+     Always ask, even when the remote already exists (it can change). Public, "public
+     later" and "not sure" get the stricter rules of
+     [references/repo-visibility.md](references/repo-visibility.md) from day one
    - what is explicitly out of scope
 
 ## Phase 1: Requirements and quality attributes ⛔
@@ -68,7 +74,7 @@ Write the first sections of `docs/architecture.md`
 ([template](assets/architecture-template.md)): context and goal, users and the
 main use cases (names only, no detail: those become features), the quality attributes
 ranked with a **measurable** target where possible ("p95 < 200 ms at 50 rps", not
-"fast"), constraints, non-goals.
+"fast"), constraints (repository visibility included), non-goals.
 
 ⛔ Present them and wait for approval.
 
@@ -84,7 +90,7 @@ stack if any:
 - The current stable version, checked, not remembered.
 
 Write one ADR per decision ([template](assets/adr-template.md)). Small coupled choices
-can share an ADR.
+can share an ADR. Repository visibility and the project's own licence always get one.
 
 ⛔ Present a summary table (decision → choice → main reason) with links to the ADRs and
 wait for approval. Then, for every external library among the choices (framework, ORM,
@@ -152,6 +158,13 @@ Categories, none skipped silently:
 The toolchain reference has the details of each category: tools per stack, pinning,
 pre-commit managers, the two CI workflows.
 
+Adapt the table to the repository visibility
+([references/repo-visibility.md](references/repo-visibility.md)): for a public repo the
+workflow check (zizmor) is required, the secrets scan is offered locally as well, and
+the host's free scanners (secret scanning with push protection, CodeQL, private
+vulnerability reporting) are added; for a private one, say which host scanners the plan
+actually includes and which CI-only tool covers the gate otherwise.
+
 In an existing repo with many legacy violations, use a **baseline** (fail only on new
 issues) instead of a mass reformat or mass fix, and say so in an ADR.
 
@@ -205,14 +218,21 @@ has history. Then:
 10. `TODO.md` in the repo root from [assets/todo-template.md](assets/todo-template.md),
     linked from `README.md` and `docs/README.md`. It's the user's file: keep the sections
     and the format simple, and never delete items the user wrote without asking.
+11. **Visibility rules** from [references/repo-visibility.md](references/repo-visibility.md):
+    for a public repo (or "public later"), the full-history secrets scan and the review
+    for internal information before the first push, the root files (`LICENSE`,
+    `SECURITY.md`, `CONTRIBUTING.md`, `CODEOWNERS`), CI hardened against fork PRs, and
+    the host settings given to the user as exact steps (ask before applying them). For
+    a private repo, the `LICENSE` decision and the checks of what the plan includes.
 
 **Prove the gates.** Run the full local check and show it green. Then, for each gate,
 introduce a deliberate violation, run it, **show it failing**, and revert the violation:
 native gates locally, CI-only gates on a throwaway branch (ask before pushing it). Then
 prove the security workflow's own triggers. The violations to use, the throwaway branch
 and the trigger check are in
-[the toolchain reference](references/toolchain.md#proving-the-gates). Report the results
-as a table: gate → violation used → failed? → back to green?
+[the toolchain reference](references/toolchain.md#proving-the-gates); for a public repo,
+add the checks in [repo visibility](references/repo-visibility.md#proving-the-public-repo-rules).
+Report the results as a table: gate → violation used → failed? → back to green?
 
 If CI can't be run from here, say so, mark the CI-only gates as *not yet proven*, and give
 the exact steps to verify them on the first push.
@@ -221,14 +241,17 @@ the exact steps to verify them on the first push.
 
 1. Commit in logical steps (`chore: scaffold build`, `ci: add pipeline`,
    `docs: architecture and ADRs`…).
-2. Summary: stack and versions, structure, gates and proof table, ADR list, known gaps
+2. Summary: repository visibility and the rules it added, stack and versions,
+   structure, gates and proof table, ADR list, known gaps
    and deferred decisions (each with a reason or an issue).
 3. Write the **first features** in a suggested order under *Next* in `TODO.md`, and the
    deferred decisions and known gaps under *Later* (linking to `docs/architecture.md`
    instead of copying them). Show the list: the user builds them with `feature-workflow`.
 
 ⛔ Show the summary and the commands for any push or PR, then wait for OK. Never push to
-the default branch directly when it's protected or shared, never merge.
+the default branch directly when it's protected or shared, never merge. Never make a repo
+public, or push to a public one for the first time, before the Phase 5 visibility checks
+are green.
 
 ## Completion rule
 

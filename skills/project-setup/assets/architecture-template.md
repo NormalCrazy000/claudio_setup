@@ -14,6 +14,7 @@ significant decision.
 |---|---|---|
 
 ## 4. Constraints and non-goals
+- Repository visibility: <public / private / private, public later> (ADR <NNNN>)
 
 ## 5. Technology stack
 | Area | Choice | Version | ADR |

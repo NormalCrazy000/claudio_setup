@@ -50,21 +50,21 @@ mkdir -p "$T/s/subagents"
 u() { printf '{"type":"assistant","timestamp":"%s","message":{"id":"%s","usage":{"input_tokens":%s,"cache_creation_input_tokens":0,"cache_read_input_tokens":%s,"output_tokens":%s}}}\n' "$@"; }
 {
   echo '{"type":"user","timestamp":"2026-01-01T10:00:00Z","message":{"content":"first prompt"}}'
-  u 2026-01-01T10:00:01Z m1 10 1000 90        # 1100
+  u 2026-01-01T10:00:01Z m1 10 1000 90        # new 100, read 1000
   u 2026-01-01T10:00:01Z m1 10 1000 90        # same reply, 2nd content block: not counted again
   echo '{"type":"user","timestamp":"2026-01-01T10:00:02Z","message":{"content":[{"type":"tool_result","content":"x"}]}}'
-  u 2026-01-01T10:00:03Z m2 10 2000 90        # 2100 -> request 1 = 3200
+  u 2026-01-01T10:00:03Z m2 10 2000 90        # new 100, read 2000
   echo '{"type":"user","timestamp":"2026-01-01T11:00:00Z","message":{"content":[{"type":"text","text":"second prompt"}]}}'
   echo '{"type":"user","timestamp":"2026-01-01T11:00:00Z","isMeta":true,"message":{"content":[{"type":"text","text":"skill body"}]}}'
-  u 2026-01-01T11:00:01Z m3 0 500000 0        # 500000
+  u 2026-01-01T11:00:01Z m3 12000 500000 0    # new 12000, read 500000
   echo 'not json at all'
 } > "$T/s.jsonl"
 {
-  u 2026-01-01T10:00:02Z a1 0 3000000 0       # subagent of request 1: session only
+  u 2026-01-01T10:00:02Z a1 0 3000000 50000   # subagent of request 1: session only
   u 2026-01-01T11:00:02Z a2 0 1000000 0       # subagent of request 2
 } > "$T/s/subagents/agent-x.jsonl"
 check transcript '{"context_window":{"total_input_tokens":1,"context_window_size":10,"used_percentage":10,"remaining_percentage":90},"transcript_path":"'"$T"'/s.jsonl"}' \
-  "Ultima richiesta 1.5M" "Sessione 4.5M"
+  "Ultima richiesta 12k nuovi (1.5M riletti)" "Sessione 62k nuovi (4.5M riletti)"
 
 # colours: >=80 red, <50 green
 out=$(printf '%s' '{"context_window":{"total_input_tokens":1,"context_window_size":10,"used_percentage":85,"remaining_percentage":15}}' | bash "$SCRIPT")

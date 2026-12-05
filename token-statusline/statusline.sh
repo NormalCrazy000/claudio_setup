@@ -32,31 +32,33 @@ IFS=$'\x1f' read -r ctx_used ctx_size ctx_pct h5_pct h5_reset d7_pct d7_reset tr
 ) || exit 0
 [[ -n $ctx_size ]] || exit 0
 
-# Tokens processed by every API call (input + cache writes + cache reads + output),
-# read line by line (a half-written last line is skipped) from the session transcript
+# Tokens of every API call, split into new (input + cache writes + output) and
+# re-read from cache (cache reads: the context sent again at each call, ~1/10 the
+# cost), read line by line (a half-written last line is skipped) from the session transcript
 # and its subagents' transcripts. Each API reply is logged once per content block, so
 # calls are counted once by message id.
 # "req" restarts at each prompt typed by the user (not tool results, not meta).
-req='' ses=''
+req='' req_read='' ses='' ses_read=''
 if [[ -f $transcript ]]; then
   files=("$transcript")
   for f in "${transcript%.jsonl}"/subagents/*.jsonl; do [[ -f $f ]] && files+=("$f"); done
-  read -r req ses < <(jq -rRn "$TOK"'
-    reduce (inputs | fromjson? | objects) as $e ({seen: {}, ses: 0, req: 0, ts: ""};
+  read -r req req_read ses ses_read < <(jq -rRn "$TOK"'
+    reduce (inputs | fromjson? | objects) as $e ({seen: {}, ses: 0, ses_read: 0, req: 0, req_read: 0, ts: ""};
       if $e.type == "user" and ($e.isMeta | not) and ($e.isSidechain | not)
          and (input_filename | test("/subagents/") | not)
          and ($e.message.content | if type == "string" then true
               else (map(.type) | index("tool_result") | not) end)
-      then .req = 0 | .ts = ($e.timestamp // "")
+      then .req = 0 | .req_read = 0 | .ts = ($e.timestamp // "")
       elif $e.type == "assistant" and $e.message.usage != null
            and (.seen[$e.message.id // ""] | not)
       then ($e.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0)
-            + (.cache_read_input_tokens // 0) + (.output_tokens // 0)) as $n
+            + (.output_tokens // 0)) as $n
+         | ($e.message.usage.cache_read_input_tokens // 0) as $r
          | .seen[$e.message.id // ""] = true
-         | .ses += $n
-         | if ($e.timestamp // "") >= .ts then .req += $n else . end
+         | .ses += $n | .ses_read += $r
+         | if ($e.timestamp // "") >= .ts then .req += $n | .req_read += $r else . end
       else . end)
-    | "\(.req | tok) \(.ses | tok)"
+    | "\(.req | tok) \(.req_read | tok) \(.ses | tok) \(.ses_read | tok)"
   ' -- "${files[@]}" 2>/dev/null)
 fi
 
@@ -79,7 +81,7 @@ limit() { # label pct reset
 
 ctx_pct=${ctx_pct:-0}
 line=$'\e['"$(colour "$ctx_pct")mContesto $ctx_used/$ctx_size $ctx_pct% ($((100 - ctx_pct))% liberi)"$'\e[0m'
-[[ -n $req ]] && line+=" │ Ultima richiesta $req │ Sessione $ses"
+[[ -n $req ]] && line+=" │ Ultima richiesta $req nuovi ($req_read riletti) │ Sessione $ses nuovi ($ses_read riletti)"
 [[ -n $h5_pct ]] && line+=" │ $(limit 'Limite 5h' "$h5_pct" "$h5_reset")"
 [[ -n $d7_pct ]] && line+=" │ $(limit 'Limite settimana' "$d7_pct" "$d7_reset")"
 printf '%s\n' "$line"

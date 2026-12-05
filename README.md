@@ -15,7 +15,7 @@ touching the others.
 | [`claude-made-dev-workflow/`](claude-made-dev-workflow/) | Built from scratch with Claude Code. Plugin `dev-workflow` with a complete, disciplined dev workflow: `project-setup` (architecture, stack, lint/static/security toolchain, walking skeleton), `feature-workflow` (spec, plan, TDD, checks, merge request) and `feature-lite` (single-task spec, TDD and reviews done by reading, for chats with no tooling) | in use |
 | [`senior-java-copilot/`](senior-java-copilot/) | Microsoft 365 Copilot Chat agent "Senior Java" (Java/Spring backend), for chat-only use: instructions, starter prompts and 6 knowledge files taken unmodified from existing MIT skills (superpowers, mattpocock/skills, addyosmani/agent-skills, Karpathy guidelines). Setup in its README | in use |
 | [`custom-skills/`](custom-skills/) | Plugin `custom-skills`: custom skills for specific tasks | empty, ready for skills |
-| [`token-statusline/`](token-statusline/) | Claude Code status line (bash + jq) showing context window, tokens of the last request and of the session, and plan limits (5h / weekly) with reset times, at zero token cost | in use |
+| [`token-statusline/`](token-statusline/) | **Claude Code only (for now).** Status line script (bash + jq), not a plugin, showing context window, tokens of the last request and of the session (new vs re-read from cache), and plan limits (5h / weekly) with reset times, at zero token cost. Setup in its README | in use |
 
 ## Adding a new experiment
 
@@ -32,6 +32,13 @@ Each plugin folder is its own marketplace. To install one from a local clone:
 /plugin marketplace add ./claude-made-dev-workflow
 /plugin install dev-workflow@claudio-setup
 ```
+
+## Using the status line from here
+
+`token-statusline/` is not a plugin: it is a script that Claude Code runs as its
+status line. It works only in Claude Code for now. Point `statusLine` in
+`~/.claude/settings.json` at it, as its [README](token-statusline/README.md#install)
+explains.
 
 ## License
 

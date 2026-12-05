@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
-# Claude Code status line: context window and plan usage (5h / 7 days).
+# Claude Code status line: context window, tokens of the last request and of the
+# session, plan usage (5h / 7 days).
 # Runs locally on each status update; its output never reaches the model: 0 tokens.
 # Reads the statusLine JSON on stdin, prints one line, always exits 0.
 
 input=$(cat)
 
-# One jq call: all values, \x1f-separated (a non-whitespace IFS keeps empty fields). Missing fields become empty strings.
-IFS=$'\x1f' read -r ctx_used ctx_size ctx_pct h5_pct h5_reset d7_pct d7_reset < <(
-  jq -r '
-    def tok: if . >= 1000000 then ((. / 100000 | round) / 10 | tostring) + "M"
-             elif . >= 1000 then ((. / 1000 | round) | tostring) + "k"
-             else tostring end;
+# Token count -> "950", "182k", "1.4M".
+TOK='def tok: if . >= 1000000 then ((. / 100000 | round) / 10 | tostring) + "M"
+              elif . >= 1000 then ((. / 1000 | round) | tostring) + "k"
+              else tostring end;'
+
+# One jq call: all values, \x1f-separated (a non-whitespace IFS keeps empty fields).
+# Missing fields become empty strings.
+IFS=$'\x1f' read -r ctx_used ctx_size ctx_pct h5_pct h5_reset d7_pct d7_reset transcript < <(
+  jq -r "$TOK"'
     def pct: if . == null then "" else (. + 0.5 | floor | tostring) end;
     (.context_window // {}) as $c
     | ($c.total_input_tokens // 0) as $u
@@ -21,11 +25,40 @@ IFS=$'\x1f' read -r ctx_used ctx_size ctx_pct h5_pct h5_reset d7_pct d7_reset < 
         (.rate_limits.five_hour.used_percentage | pct),
         (.rate_limits.five_hour.resets_at // "" | tostring),
         (.rate_limits.seven_day.used_percentage | pct),
-        (.rate_limits.seven_day.resets_at // "" | tostring) ]
+        (.rate_limits.seven_day.resets_at // "" | tostring),
+        (.transcript_path // "") ]
     | join("\u001f")
   ' <<<"$input" 2>/dev/null
 ) || exit 0
 [[ -n $ctx_size ]] || exit 0
+
+# Tokens processed by every API call (input + cache writes + cache reads + output),
+# read line by line (a half-written last line is skipped) from the session transcript
+# and its subagents' transcripts. Each API reply is logged once per content block, so
+# calls are counted once by message id.
+# "req" restarts at each prompt typed by the user (not tool results, not meta).
+req='' ses=''
+if [[ -f $transcript ]]; then
+  files=("$transcript")
+  for f in "${transcript%.jsonl}"/subagents/*.jsonl; do [[ -f $f ]] && files+=("$f"); done
+  read -r req ses < <(jq -rRn "$TOK"'
+    reduce (inputs | fromjson? | objects) as $e ({seen: {}, ses: 0, req: 0, ts: ""};
+      if $e.type == "user" and ($e.isMeta | not) and ($e.isSidechain | not)
+         and (input_filename | test("/subagents/") | not)
+         and ($e.message.content | if type == "string" then true
+              else (map(.type) | index("tool_result") | not) end)
+      then .req = 0 | .ts = ($e.timestamp // "")
+      elif $e.type == "assistant" and $e.message.usage != null
+           and (.seen[$e.message.id // ""] | not)
+      then ($e.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0)
+            + (.cache_read_input_tokens // 0) + (.output_tokens // 0)) as $n
+         | .seen[$e.message.id // ""] = true
+         | .ses += $n
+         | if ($e.timestamp // "") >= .ts then .req += $n else . end
+      else . end)
+    | "\(.req | tok) \(.ses | tok)"
+  ' -- "${files[@]}" 2>/dev/null)
+fi
 
 colour() { # pct -> ANSI colour code
   if (( $1 >= 80 )); then printf '31'; elif (( $1 >= 50 )); then printf '33'; else printf '32'; fi
@@ -38,15 +71,16 @@ when() { # epoch -> "14:30" today, "ven 09:00" otherwise
   else printf '%s %s' "${days[$(date -d "@$1" +%u) - 1]}" "$t"; fi
 }
 
-seg() { # label pct reset
+limit() { # label pct reset
   local s=$'\e['"$(colour "$2")m$1 $2%"$'\e[0m'
-  [[ -n $3 ]] && s+=" · reset $(when "$3")"
+  [[ -n $3 ]] && s+=" (reset $(when "$3"))"
   printf '%s' "$s"
 }
 
 ctx_pct=${ctx_pct:-0}
-line=$'\e['"$(colour "$ctx_pct")mctx $ctx_used/$ctx_size · $ctx_pct% ($((100 - ctx_pct))% liberi)"$'\e[0m'
-[[ -n $h5_pct ]] && line+=" │ $(seg 5h "$h5_pct" "$h5_reset")"
-[[ -n $d7_pct ]] && line+=" │ $(seg 7g "$d7_pct" "$d7_reset")"
+line=$'\e['"$(colour "$ctx_pct")mContesto $ctx_used/$ctx_size $ctx_pct% ($((100 - ctx_pct))% liberi)"$'\e[0m'
+[[ -n $req ]] && line+=" │ Ultima richiesta $req │ Sessione $ses"
+[[ -n $h5_pct ]] && line+=" │ $(limit 'Limite 5h' "$h5_pct" "$h5_reset")"
+[[ -n $d7_pct ]] && line+=" │ $(limit 'Limite settimana' "$d7_pct" "$d7_reset")"
 printf '%s\n' "$line"
 exit 0

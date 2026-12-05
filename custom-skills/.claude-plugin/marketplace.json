@@ -1,0 +1,15 @@
+{
+  "name": "custom-skills",
+  "description": "Custom, task-specific skills.",
+  "owner": {
+    "name": "normalcrazy"
+  },
+  "plugins": [
+    {
+      "name": "custom-skills",
+      "source": "./",
+      "description": "Custom, task-specific skills.",
+      "version": "0.1.0"
+    }
+  ]
+}

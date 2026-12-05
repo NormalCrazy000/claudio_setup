@@ -1,0 +1,7 @@
+# Titolo | Messaggio
+
+/grill | Fammi domande su questo piano finché non è chiaro. Usa grilling.
+/tdd | Implementiamo in TDD. Usa tdd.
+/debug | Ho un bug. Usa systematic-debugging: prima la causa, poi il fix.
+/review | Fai review e controllo di sicurezza del codice che incollo. Usa review-personas.
+/handoff | Riassumi questa chat per continuarla in una nuova. Usa handoff.

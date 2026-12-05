@@ -31,3 +31,8 @@ Each plugin folder is its own marketplace. To install one from a local clone:
 /plugin marketplace add ./claude-made-dev-workflow
 /plugin install dev-workflow@claudio-setup
 ```
+
+## License
+
+[MIT](LICENSE). Files copied from other projects keep their own licence, stated next
+to them (e.g. `senior-java-copilot/licenses/`).

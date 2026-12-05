@@ -15,6 +15,7 @@ touching the others.
 | [`claude-made-dev-workflow/`](claude-made-dev-workflow/) | Built from scratch with Claude Code. Plugin `dev-workflow` with a complete, disciplined dev workflow: `project-setup` (architecture, stack, lint/static/security toolchain, walking skeleton), `feature-workflow` (spec, plan, TDD, checks, merge request) and `feature-lite` (single-task spec, TDD and reviews done by reading, for chats with no tooling) | in use |
 | [`senior-java-copilot/`](senior-java-copilot/) | Microsoft 365 Copilot Chat agent "Senior Java" (Java/Spring backend), for chat-only use: instructions, starter prompts and 6 knowledge files taken unmodified from existing MIT skills (superpowers, mattpocock/skills, addyosmani/agent-skills, Karpathy guidelines). Setup in its README | in use |
 | [`custom-skills/`](custom-skills/) | Plugin `custom-skills`: custom skills for specific tasks | empty, ready for skills |
+| [`token-statusline/`](token-statusline/) | Claude Code status line (bash + jq) showing context window usage and plan limits (5h / weekly) with reset times, at zero token cost | in use |
 
 ## Adding a new experiment
 

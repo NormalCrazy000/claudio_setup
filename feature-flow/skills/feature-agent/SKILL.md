@@ -1,9 +1,9 @@
 ---
-name: feature
-description: Use when the user wants to design and build a new feature together: architecture questions, detail questions, a step list to approve, TDD on its own branch, static checks and a clean-context review, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+name: feature-agent
+description: Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a step list to approve, TDD on its own branch, static checks and a clean-context review, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
-# feature
+# feature-agent
 
 Before anything else, read [karpathy-guidelines.md](karpathy-guidelines.md) and follow
 it in every phase.

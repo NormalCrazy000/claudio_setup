@@ -8,7 +8,6 @@ Custom skills for specific tasks. This folder is a Claude Code **marketplace** w
 | Plugin | What it does |
 |---|---|
 | [`remote-feature`](remote-feature/skills/remote-feature/SKILL.md) | Exports every open GitHub/GitLab issue of the project to `remote-feature/`, one Markdown file each: title and text verbatim, linked MRs/PRs, labels, comments, history. Instructions only, no script. Needs `gh`, or `glab`/`GITLAB_TOKEN` |
-| [`feature`](feature/skills/feature/SKILL.md) | Builds a feature together, one question at a time: architecture questions, then detail questions, a step list in `feature/<name>.md` to approve, TDD on branch `feature/<name>` with one commit per step, the project's formatter/lint/static checks plus a review by a clean-context agent against the feature file (fixes become new approved steps), and a merge request text to paste |
 
 ## Adding a skill
 

@@ -128,19 +128,22 @@ bigger than planned, stop, tell the user and update the file before going on.
 ### 5. Review
 
 Run the formatter, linter and static analysis the project already has (don't add
-new ones). Apply their automatic fixes and commit them.
+new ones) on the files the branch changed. Fix what they report in the lines the
+branch changed and commit; list problems that were already there, without fixing
+them.
 
 Then have the code reviewed by an agent with a clean context (a subagent, if
-available). Give it only the feature file and the branch diff, and ask it to check
-that the code does what the file says and follows its decisions, that every step has
-its test (unless the file says code only), that nothing beyond the file was added,
-and to report bugs. Without subagents, review it yourself from those two sources
-only, and say so.
+available). Give it the feature file and the branch diff; it may read the rest of
+the code for context. Ask it to check that the code does what the file says and
+follows its decisions, that every step has its test (unless the file says code
+only), that nothing beyond the file was added, and to report bugs, each with file,
+line and why. Without subagents, review it yourself from those sources only, and
+say so.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2. Add the fixes as new steps under "Review" in the feature file, wait
-for approval, then implement them as in phase 4. Repeat this phase at most twice; then
-report what is left.
+as in phases 1 and 2. Add the fixes under "Review" in the feature file as new steps
+(small ones together in one step), wait for approval, then implement them as in
+phase 4. At most two review rounds; then report what is left.
 
 ### 6. Merge request summary
 

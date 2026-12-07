@@ -138,19 +138,21 @@ on.
 ### 5. Review
 
 Ask the user to run the formatter, linter and static analysis the project already has
-(don't suggest new ones) and to paste what they report. Give the fixes.
+(don't suggest new ones) on the files the branch changed, and to paste what they
+report. Give fixes only for the lines the branch changed; list problems that were
+already there, without fixing them.
 
 Then ask for a review with a clean context: the user opens a new Copilot chat, without
 this agent, and pastes the feature file, the branch diff (`git diff <base>...HEAD`)
 and this request, which you give ready to copy: check that the code does what the file
 says and follows its decisions, that every step has its test (unless the file says
-code only), that nothing beyond the file was added, and report bugs. The user then
-pastes the findings here.
+code only), that nothing beyond the file was added, and report bugs, each with file,
+line and why. The user then pastes the findings here.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2. Add the fixes as new steps under "Review" in the feature file (give the
-updated content), wait for approval, then implement them as in phase 4. Repeat this phase at
-most twice; then report what is left.
+as in phases 1 and 2. Add the fixes under "Review" in the feature file as new steps
+(small ones together in one step; give the updated content), wait for approval, then
+implement them as in phase 4. At most two review rounds; then report what is left.
 
 ### 6. Merge request summary
 

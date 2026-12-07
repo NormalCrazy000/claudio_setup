@@ -115,8 +115,11 @@ Give in chat the content of the feature file, for the user to save as
     ## Steps
     - [ ] 1. <what changes> → verify: <the test that proves it>
 
-As few steps as possible (one is fine): each one costs the user a round of copy, run
-and paste. Each step must still leave all tests passing. If a step can't be tested,
+One step by default: each one costs the user at least two rounds of copy, run and
+paste. Split only where a step brings a behaviour of its own, with a test that makes
+sense alone, or where a risky part (an uncertain integration, a migration) is worth
+proving first. Don't split into parts that can't be tested alone (e.g. "add the
+model", then "use it"). Each step must leave all tests passing. If a step can't be tested,
 write how to check it instead. Wait for approval, and also offer to merge all steps
 into a single one and to skip TDD: code and tests together, or code only (then each
 `verify` check is manual). Record the choice under "Decisions". If the user asks for
@@ -126,8 +129,9 @@ changes, give the updated content and ask again.
 
 Ask the user to start from the default branch, up to date and with a clean working
 tree, to create the branch `feature/<short-name>` and to commit the approved feature
-file first. For each step, TDD: give only the test and ask the user to run it and
-confirm it fails for the expected reason; then give the minimum code to make it pass;
+file first. For each step, TDD: give all the step's tests at once and ask the user to
+run them and confirm they fail for the expected reason; then give the minimum code to
+make them pass;
 refactor if needed, then ask the user to run all tests. If TDD was skipped, give the
 code (with its tests, if chosen) and ask the user to run the tests or its `verify`
 check. When they pass, ask the user to tick the step in the file and make one commit,
@@ -138,9 +142,11 @@ on.
 ### 5. Review
 
 Ask the user to run the formatter, linter and static analysis the project already has
-(don't suggest new ones) on the files the branch changed, and to paste what they
+(don't add new ones in this branch) on the files the branch changed, and to paste what they
 report. Give fixes only for the lines the branch changed; list problems that were
-already there, without fixing them.
+already there, without fixing them. If the project lacks a formatter, a linter or
+static analysis, tell the user which ones are missing and name the usual tool for
+the stack, so they can add it later.
 
 Then ask for a review with a clean context: the user opens a new Copilot chat,
 without this agent, and pastes the feature file, the branch diff

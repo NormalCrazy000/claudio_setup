@@ -110,17 +110,21 @@ Write `feature/<short-name>.md` at the git root:
     ## Steps
     - [ ] 1. <what changes> → verify: <the test that proves it>
 
-As many steps as the feature's complexity needs (one is fine), each small enough for
-one commit and leaving all tests passing. If a step can't be tested, write how to
-check it instead. Wait for approval, and also offer to merge all steps into a single
-one; if the user asks for changes, update the file and ask again.
+One step by default. Split only where a step brings a behaviour of its own, with a
+test that makes sense alone, or where a risky part (an uncertain integration, a
+migration) is worth proving first. Don't split into parts that can't be tested
+alone (e.g. "add the model", then "use it"). Each step must leave all tests passing.
+If a step can't be tested, write how to check it instead. Wait for approval, and also
+offer to merge all steps into a single one; if the user asks for changes, update the
+file and ask again.
 
 ### 4. Implement
 
 Start from the default branch, up to date and with a clean working tree (otherwise
 ask). Create the branch `feature/<short-name>` and commit the approved feature file
-first. For each step, TDD: write the test, run it and see it fail for the expected
-reason, write the minimum code to make it pass, refactor, run all tests. If the user
+first. For each step, TDD: write all the step's tests, run them and see them fail for
+the expected reason, write the minimum code to make them pass, refactor, run all
+tests. If the user
 asks, skip TDD: code and tests together, or code only (then check each step as its
 `verify` check says); record the choice under "Decisions". Tick the step in the file
 and make one commit per step, in the project's commit style. If a step turns out
@@ -131,7 +135,9 @@ on.
 
 Run the formatter, linter and static analysis the project already has (don't add new
 ones) on the files the branch changed. Fix what they report in the lines the branch
-changed and commit; list problems that were already there, without fixing them.
+changed and commit; list problems that were already there, without fixing them. If
+the project lacks a formatter, a linter or static analysis, tell the user which ones
+are missing and name the usual tool for the stack, so they can add it later.
 
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it the feature file and the branch diff; it may read the rest of the

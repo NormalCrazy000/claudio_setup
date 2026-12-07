@@ -122,22 +122,25 @@ file and ask again.
 
 Start from the default branch, up to date and with a clean working tree (otherwise
 ask). Create the branch `feature/<short-name>` and commit the approved feature file
-first. For each step, TDD: write all the step's tests, run them and see them fail for
-the expected reason, write the minimum code to make them pass, refactor, run all
-tests. If the user
-asks, skip TDD: code and tests together, or code only (then check each step as its
-`verify` check says); record the choice under "Decisions". Tick the step in the file
-and make one commit per step, in the project's commit style. If a step turns out
-wrong or bigger than planned, stop, tell the user and update the file before going
-on.
+first. Before every commit of the flow (the feature file, each step, each fix), show
+the user what it will hold: the files it changes, their diff (the full content of new
+files) and the message. Commit only after the user's OK; if they ask for changes, make
+them and ask again. For each step, TDD: write all the step's tests, run them and see
+them fail for the expected reason, write the minimum code to make them pass,
+refactor, run all tests. If the user asks, skip TDD: code and tests together, or
+code only (then check each step as its `verify` check says); record the choice under
+"Decisions". Tick the step in the file and make one commit per step, in the project's
+commit style. If a step turns out wrong or bigger than planned, stop, tell the user
+and update the file before going on.
 
 ### 5. Review
 
 Run the formatter, linter and static analysis the project already has (don't add new
 ones) on the files the branch changed. Fix what they report in the lines the branch
-changed and commit; list problems that were already there, without fixing them. If
-the project lacks a formatter, a linter or static analysis, tell the user which ones
-are missing and name the usual tool for the stack, so they can add it later.
+changed and commit (asking first, as in phase 4); list problems that were already
+there, without fixing them. If the project lacks a formatter, a linter or static
+analysis, tell the user which ones are missing and name the usual tool for the stack,
+so they can add it later.
 
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it the feature file and the branch diff; it may read the rest of the

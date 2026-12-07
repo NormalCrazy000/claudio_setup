@@ -1,7 +1,7 @@
 {
   "name": "feature-flow",
   "description": "Builds a feature together: architecture and detail questions, an approved step list, TDD on its own branch, static checks and a clean-context review, a merge request summary. Agent version for Claude Code, chat version for Copilot.",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "author": {
     "name": "normalcrazy"
   },

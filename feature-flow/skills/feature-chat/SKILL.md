@@ -156,5 +156,7 @@ implement them as in phase 4. At most two review rounds; then report what is lef
 
 ### 6. Merge request summary
 
-Write in chat a text ready to paste: title, what and why, steps done, how to test it,
-decisions taken in phases 1 and 2, what the review found and fixed, and what is left open.
+Write in chat a short Markdown text ready to paste, built from the feature file (ask
+the user to paste its latest version), not from memory: title, what and why,
+decisions, out of scope, steps done, how to test it, what the review found and
+fixed, what is left open, and any phase or TDD that was skipped.

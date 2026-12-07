@@ -149,7 +149,10 @@ Without subagents, review it yourself from those sources only, and say so.
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
 as in phases 1 and 2. Add the fixes under "Review" in the feature file as new steps
 (small ones together in one step), wait for approval, then implement them as in
-phase 4. At most two review rounds; then report what is left.
+phase 4. At most two review rounds. The second one reviews only the fixes: give the
+agent the first round's findings and the diff of the fix commits (`git diff
+<last commit before the fixes>..HEAD`), and ask it to check that each finding is
+closed and that the fixes broke nothing. Then report what is left.
 
 ### 6. Merge request summary
 

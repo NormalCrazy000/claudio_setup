@@ -1,0 +1,9 @@
+{
+  "name": "feature",
+  "description": "Builds a feature together: architecture and detail questions, an approved step list, TDD on its own branch, a merge request summary.",
+  "version": "0.1.0",
+  "author": {
+    "name": "normalcrazy"
+  },
+  "license": "MIT"
+}

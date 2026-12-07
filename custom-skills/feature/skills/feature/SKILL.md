@@ -56,4 +56,4 @@ report what is left.
 ## 6. Merge request summary
 
 Write in chat a text ready to paste: title, what and why, steps done, how to test it,
-decisions taken in 1 and 2.
+decisions taken in 1 and 2, what the review found and fixed, and what is left open.

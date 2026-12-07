@@ -88,9 +88,9 @@ made moot. At the end, ask if the user wants to go deeper on any point.
 
 ### 2. Detail questions
 
-Based on the answers to phase 1, ask what is still needed to finish the feature: behaviour,
-edge cases, errors, naming. Same rules as phase 1. Stop when no open question would change
-the step list.
+Based on the answers to phase 1, ask what is still needed to finish the feature:
+behaviour, edge cases, errors, naming. Same rules as phase 1. Stop when no open
+question would change the step list.
 
 ### 3. Step list
 
@@ -116,11 +116,14 @@ one; on changes, update the file and ask again.
 
 ### 4. Implement
 
-Create the branch `feature/<short-name>` and commit the approved feature file
-first. For each step, TDD: write the test, run it and see it fail, write the minimum
-code to make it pass, run all tests, refactor. If the user asks, skip TDD: code and
-tests together, or code only (then check each step as its verify says); record the
-choice under Decisions. Tick the step in the file and make one commit per step.
+Start from the default branch, up to date and with a clean working tree (otherwise
+ask). Create the branch `feature/<short-name>` and commit the approved feature file
+first. For each step, TDD: write the test, run it and see it fail for the expected
+reason, write the minimum code to make it pass, refactor, run all tests. If the user
+asks, skip TDD: code and tests together, or code only (then check each step as its
+verify says); record the choice under Decisions. Tick the step in the file and make
+one commit per step, in the project's commit style. If a step turns out wrong or
+bigger than planned, stop, tell the user and update the file before going on.
 
 ### 5. Review
 

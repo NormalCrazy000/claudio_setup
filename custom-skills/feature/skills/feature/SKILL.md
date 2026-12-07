@@ -5,6 +5,9 @@ description: Use when the user wants to design and build a new feature together:
 
 # feature
 
+Before anything else, read [karpathy-guidelines.md](karpathy-guidelines.md) and follow
+it in every phase.
+
 Five phases, in order. Move to the next only when the current one is done.
 
 ## 1. Architecture questions

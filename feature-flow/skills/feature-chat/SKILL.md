@@ -76,9 +76,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Phases
 
-Six phases, in order. Move to the next only when the current one is done.
-At the start, list the six phases in one line and ask if the user wants to skip any
-(not needed if the request already says). The user can also skip a phase whenever
+Six phases, in order. Move to the next only when the current one is done. At the
+start, list the six phases in one line and ask if the user wants to skip any (not
+needed if the request already says which). The user can also skip a phase whenever
 they ask. If a later phase needs what a skipped one would have made (e.g. the feature
 file), work from what you have and say so.
 
@@ -86,10 +86,10 @@ file), work from what you have and say so.
 
 Read the request. If you need code to understand it, ask the user to paste the files
 it touches. Ask only the questions whose answer would change the architecture (where
-the code lives, data model, dependencies, interfaces…). Don't ask what the pasted code
-already answers. One question at a time, with your recommendation, the one with the
-biggest impact first: skip those an answer has made moot. At the end, ask if the user
-wants to go deeper on any point.
+the code lives, data model, dependencies, interfaces…). Don't ask what the pasted
+code already answers. One question at a time, with your recommendation, biggest
+impact first; skip any that an earlier answer has made moot. At the end, ask if the
+user wants to go deeper on any point.
 
 ### 2. Detail questions
 
@@ -119,8 +119,8 @@ As few steps as possible (one is fine): each one costs the user a round of copy,
 and paste. Each step must still leave all tests passing. If a step can't be tested,
 write how to check it instead. Wait for approval, and also offer to merge all steps
 into a single one and to skip TDD: code and tests together, or code only (then each
-verify is a manual check). Record the choice under Decisions. On changes, give the
-updated content and ask again.
+`verify` check is manual). Record the choice under "Decisions". If the user asks for
+changes, give the updated content and ask again.
 
 ### 4. Implement
 
@@ -129,8 +129,8 @@ tree, to create the branch `feature/<short-name>` and to commit the approved fea
 file first. For each step, TDD: give only the test and ask the user to run it and
 confirm it fails for the expected reason; then give the minimum code to make it pass;
 refactor if needed, then ask the user to run all tests. If TDD was skipped, give the
-code (with its tests, if chosen) and ask the user to run the tests or the check in
-verify. When it passes, ask the user to tick the step in the file and make one commit,
+code (with its tests, if chosen) and ask the user to run the tests or its `verify`
+check. When they pass, ask the user to tick the step in the file and make one commit,
 in the project's commit style. Don't move on until the user confirms. If a step turns
 out wrong or bigger than planned, stop, say so and give the updated file before going
 on.
@@ -142,12 +142,12 @@ Ask the user to run the formatter, linter and static analysis the project alread
 report. Give fixes only for the lines the branch changed; list problems that were
 already there, without fixing them.
 
-Then ask for a review with a clean context: the user opens a new Copilot chat, without
-this agent, and pastes the feature file, the branch diff (`git diff <base>...HEAD`)
-and this request, which you give ready to copy: check that the code does what the file
-says and follows its decisions, that every step has its test (unless the file says
-code only), that nothing beyond the file was added, and report bugs, each with file,
-line and why. The user then pastes the findings here.
+Then ask for a review with a clean context: the user opens a new Copilot chat,
+without this agent, and pastes the feature file, the branch diff
+(`git diff <base>...HEAD`) and this request, which you give ready to copy: "Check that the code
+does what the file says and follows its decisions, that every step has its test
+(unless the file says code only), that nothing beyond the file was added, and report
+bugs, each with file, line and why." Then the user pastes the findings here.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
 as in phases 1 and 2. Add the fixes under "Review" in the feature file as new steps
@@ -156,7 +156,7 @@ implement them as in phase 4. At most two review rounds; then report what is lef
 
 ### 6. Merge request summary
 
-Write in chat a short Markdown text ready to paste, built from the feature file (ask
-the user to paste its latest version), not from memory: title, what and why,
-decisions, out of scope, steps done, how to test it, what the review found and
-fixed, what is left open, and any phase or TDD that was skipped.
+Write in chat a short Markdown summary, ready to paste, built from the feature file
+(ask the user to paste its latest version), not from memory: title, what and why,
+decisions, out of scope, steps done, how to test it, what the review found and fixed,
+what is left open, and any phase or TDD that was skipped.

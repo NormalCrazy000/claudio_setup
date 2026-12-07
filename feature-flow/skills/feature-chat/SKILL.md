@@ -55,16 +55,19 @@ Give in chat the content of the feature file, for the user to save as
 As few steps as possible (one is fine): each one costs the user a round of copy, run
 and paste. Each step must still leave all tests passing. If a step can't be tested,
 write how to check it instead. Wait for approval, and also offer to merge all steps
-into a single one; on changes, give the updated content and ask again.
+into a single one and to skip TDD: code and tests together, or code only (then each
+verify is a manual check). Record the choice under Decisions. On changes, give the
+updated content and ask again.
 
 ## 4. Implement
 
 Ask the user to create the branch `feature/<short-name>` and commit the approved
 feature file first. For each step, TDD: give only the test and ask the user to run
 it and confirm it fails; then give the minimum code to make it pass and ask the user
-to run all tests; then refactor if needed. When
-the tests pass, ask the user to tick the step in the file and make one commit. Don't
-move on until the user confirms.
+to run all tests; then refactor if needed. If TDD was skipped, give the code (with
+its tests, if chosen) and ask the user to run the tests or the check in verify. When
+it passes, ask the user to tick the step in the file and make one commit. Don't move
+on until the user confirms.
 
 ## 5. Review
 
@@ -74,8 +77,9 @@ Ask the user to run the formatter, linter and static analysis the project alread
 Then ask for a review with a clean context: the user opens a new Copilot chat, without
 this agent, and pastes the feature file, the branch diff (`git diff <base>...HEAD`)
 and this request, which you give ready to copy: check that the code does what the file
-says and follows its decisions, that every step has its test, that nothing beyond the
-file was added, and report bugs. The user then pastes the findings here.
+says and follows its decisions, that every step has its test (unless the file says
+code only), that nothing beyond the file was added, and report bugs. The user then
+pastes the findings here.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
 as in 1 and 2. Add the fixes as new steps under "Review" in the feature file (give the

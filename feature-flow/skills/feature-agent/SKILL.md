@@ -54,8 +54,9 @@ one; on changes, update the file and ask again.
 
 Create the branch `feature/<short-name>` and commit the approved feature file
 first. For each step, TDD: write the test, run it and see it fail, write the minimum
-code to make it pass, run all tests, refactor.
-Tick the step in the file and make one commit per step.
+code to make it pass, run all tests, refactor. If the user asks, skip TDD: code and
+tests together, or code only (then check each step as its verify says); record the
+choice under Decisions. Tick the step in the file and make one commit per step.
 
 ## 5. Review
 
@@ -65,8 +66,9 @@ new ones). Apply their automatic fixes and commit them.
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it only the feature file and the branch diff, and ask it to check
 that the code does what the file says and follows its decisions, that every step has
-its test, that nothing beyond the file was added, and to report bugs. Without
-subagents, review it yourself from those two sources only, and say so.
+its test (unless the file says code only), that nothing beyond the file was added,
+and to report bugs. Without subagents, review it yourself from those two sources
+only, and say so.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
 as in 1 and 2. Add the fixes as new steps under "Review" in the feature file, wait

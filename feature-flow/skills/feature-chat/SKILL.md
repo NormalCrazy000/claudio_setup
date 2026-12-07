@@ -37,16 +37,32 @@ the step list.
 ## 3. Step list
 
 Give in chat the content of the feature file, for the user to save as
-`feature/<short-name>.md` at the git root: the feature in two lines, the decisions
-taken in 1 and 2, then a checklist of steps, as many as the feature's complexity needs
-(one is fine). For each step: what changes and which test proves it. Wait for
-approval; on changes, give the updated content and ask again.
+`feature/<short-name>.md` at the git root:
+
+    # <Feature name>
+
+    <what and why, in two lines>
+
+    ## Decisions
+    - <each decision taken in 1 and 2>
+
+    ## Out of scope
+    - <what was explicitly left out>
+
+    ## Steps
+    - [ ] 1. <what changes> → verify: <the test that proves it>
+
+As many steps as the feature's complexity needs (one is fine), each small enough for
+one commit and leaving all tests passing. If a step can't be tested, write how to
+check it instead. Wait for approval; on changes, give the updated content and ask
+again.
 
 ## 4. Implement
 
-Ask the user to create the branch `feature/<short-name>`. For each step, TDD: give
-only the test and ask the user to run it and confirm it fails; then give the minimum
-code to make it pass and ask the user to run all tests; then refactor if needed. When
+Ask the user to create the branch `feature/<short-name>` and commit the approved
+feature file first. For each step, TDD: give only the test and ask the user to run
+it and confirm it fails; then give the minimum code to make it pass and ask the user
+to run all tests; then refactor if needed. When
 the tests pass, ask the user to tick the step in the file and make one commit. Don't
 move on until the user confirms.
 

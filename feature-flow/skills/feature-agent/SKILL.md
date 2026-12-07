@@ -30,15 +30,30 @@ the step list.
 
 ## 3. Step list
 
-Write `feature/<short-name>.md` at the git root: the feature in two lines, the
-decisions taken in 1 and 2, then a checklist of steps, as many as the feature's
-complexity needs (one is fine). For each step: what changes and which test proves it.
-Wait for approval; on changes, update the file and ask again.
+Write `feature/<short-name>.md` at the git root:
+
+    # <Feature name>
+
+    <what and why, in two lines>
+
+    ## Decisions
+    - <each decision taken in 1 and 2>
+
+    ## Out of scope
+    - <what was explicitly left out>
+
+    ## Steps
+    - [ ] 1. <what changes> → verify: <the test that proves it>
+
+As many steps as the feature's complexity needs (one is fine), each small enough for
+one commit and leaving all tests passing. If a step can't be tested, write how to
+check it instead. Wait for approval; on changes, update the file and ask again.
 
 ## 4. Implement
 
-Create the branch `feature/<short-name>`. For each step, TDD: write the test, run it
-and see it fail, write the minimum code to make it pass, run all tests, refactor.
+Create the branch `feature/<short-name>` and commit the approved feature file
+first. For each step, TDD: write the test, run it and see it fail, write the minimum
+code to make it pass, run all tests, refactor.
 Tick the step in the file and make one commit per step.
 
 ## 5. Review

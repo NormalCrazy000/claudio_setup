@@ -1,6 +1,6 @@
 ---
 name: feature
-description: Use when the user wants to design and build a new feature together: architecture questions, detail questions, a step list to approve, TDD on its own branch, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+description: Use when the user wants to design and build a new feature together: architecture questions, detail questions, a step list to approve, TDD on its own branch, static checks and a clean-context review, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # feature
@@ -8,7 +8,7 @@ description: Use when the user wants to design and build a new feature together:
 Before anything else, read [karpathy-guidelines.md](karpathy-guidelines.md) and follow
 it in every phase.
 
-Five phases, in order. Move to the next only when the current one is done.
+Six phases, in order. Move to the next only when the current one is done.
 
 ## 1. Architecture questions
 
@@ -37,7 +37,23 @@ Create the branch `feature/<short-name>`. For each step, TDD: write the test, ru
 and see it fail, write the minimum code to make it pass, run all tests, refactor.
 Tick the step in the file and make one commit per step.
 
-## 5. Merge request summary
+## 5. Review
+
+Run the formatter, linter and static analysis the project already has (don't add
+new ones). Apply their automatic fixes and commit them.
+
+Then have the code reviewed by an agent with a clean context (a subagent, if
+available). Give it only the feature file and the branch diff, and ask it to check
+that the code does what the file says and follows its decisions, that every step has
+its test, that nothing beyond the file was added, and to report bugs. Without
+subagents, review it yourself from those two sources only, and say so.
+
+Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
+as in 1 and 2. Add the fixes as new steps under "Review" in the feature file, wait
+for approval, then implement them as in 4. Repeat this phase at most twice; then
+report what is left.
+
+## 6. Merge request summary
 
 Write in chat a text ready to paste: title, what and why, steps done, how to test it,
 decisions taken in 1 and 2.

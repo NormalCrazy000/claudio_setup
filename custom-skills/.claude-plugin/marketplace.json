@@ -1,15 +1,15 @@
 {
   "name": "custom-skills",
-  "description": "Custom, task-specific skills.",
+  "description": "Custom, task-specific skills: one plugin per skill, to install or disable each on its own.",
   "owner": {
     "name": "normalcrazy"
   },
   "plugins": [
     {
-      "name": "custom-skills",
-      "source": "./",
-      "description": "Custom, task-specific skills.",
-      "version": "0.2.0"
+      "name": "remote-feature",
+      "source": "./remote-feature",
+      "description": "Exports every open GitHub/GitLab issue of the project to remote-feature/, one Markdown file per issue.",
+      "version": "0.1.0"
     }
   ]
 }

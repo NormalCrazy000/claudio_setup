@@ -1,0 +1,9 @@
+{
+  "name": "remote-feature",
+  "description": "Exports every open GitHub/GitLab issue of the project to remote-feature/, one Markdown file per issue.",
+  "version": "0.1.0",
+  "author": {
+    "name": "normalcrazy"
+  },
+  "license": "MIT"
+}

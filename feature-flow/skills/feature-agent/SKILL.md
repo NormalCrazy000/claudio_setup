@@ -9,6 +9,10 @@ Before anything else, read [karpathy-guidelines.md](karpathy-guidelines.md) and 
 it in every phase.
 
 Six phases, in order. Move to the next only when the current one is done.
+At the start, list the six phases in one line and ask if the user wants to skip any
+(not needed if the request already says). The user can also skip a phase whenever
+they ask. If a later phase needs what a skipped one would have made (e.g. the feature
+file), work from what you have and say so.
 
 ## 1. Architecture questions
 

@@ -15,12 +15,14 @@ Five phases, in order. Move to the next only when the current one is done.
 Read the request and the code it touches. Ask only the questions whose answer would
 change the architecture (where the code lives, data model, dependencies,
 interfaces…). Don't ask what the code already answers. One question at a time, with
-your recommendation. At the end, ask if the user wants to go deeper on any point.
+your recommendation, the one with the biggest impact first: skip those an answer has
+made moot. At the end, ask if the user wants to go deeper on any point.
 
 ## 2. Detail questions
 
 Based on the answers to 1, ask what is still needed to finish the feature: behaviour,
-edge cases, errors, naming. Same rules as 1.
+edge cases, errors, naming. Same rules as 1. Stop when no open question would change
+the step list.
 
 ## 3. Step list
 

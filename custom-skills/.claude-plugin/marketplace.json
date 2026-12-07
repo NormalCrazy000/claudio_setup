@@ -15,7 +15,7 @@
       "name": "feature",
       "source": "./feature",
       "description": "Builds a feature together: architecture and detail questions, an approved step list, TDD on its own branch, a merge request summary.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }

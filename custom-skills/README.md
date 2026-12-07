@@ -6,7 +6,7 @@ Custom skills for specific tasks, packaged as the Claude Code plugin `custom-ski
 
 | Skill | What it does |
 |---|---|
-| _(none yet)_ | |
+| [`remote-feature`](skills/remote-feature/SKILL.md) | Exports every open GitHub/GitLab issue of the project to `remote-feature/`, one Markdown file each: title and text verbatim, linked MRs/PRs, labels, comments, history. Instructions only, no script. Needs `gh`, or `glab`/`GITLAB_TOKEN` |
 
 ## Adding a skill
 

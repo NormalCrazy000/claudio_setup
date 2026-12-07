@@ -5,7 +5,7 @@ questions, detail questions (one at a time, with a recommendation), a step list 
 in `feature/<name>.md` to approve, TDD on the branch `feature/<name>`, a review
 (formatter, lint, static analysis, then a review with a clean context against the
 feature file), and a merge request text to paste. The
-[Karpathy guidelines](skills/feature-agent/karpathy-guidelines.md) apply to every
+Karpathy guidelines, included in both skills, apply to every
 phase.
 
 Two versions of the same skill:
@@ -33,11 +33,9 @@ chat" (or call `/feature-flow:feature-chat`) for the chat version.
 1. Create an agent (e.g. "Feature") → Edit → Configure.
 2. Instructions: paste the content of [`skills/feature-chat/SKILL.md`](skills/feature-chat/SKILL.md),
    without the front matter (the lines between the two `---` at the top).
-3. Knowledge: upload [`skills/feature-agent/karpathy-guidelines.md`](skills/feature-agent/karpathy-guidelines.md)
-   (if `.md` is refused, rename it to `.txt`: it is plain text).
 
 ## Licence
 
-MIT. The Karpathy guidelines come unmodified from
+MIT. The Karpathy guidelines in both skills come unmodified (headings one level down) from
 [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills),
-MIT: licence in [`karpathy-guidelines-LICENSE.txt`](skills/feature-agent/karpathy-guidelines-LICENSE.txt).
+MIT: licence in [`karpathy-guidelines-LICENSE.txt`](karpathy-guidelines-LICENSE.txt).

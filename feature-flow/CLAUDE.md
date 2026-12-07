@@ -12,7 +12,8 @@ Rules:
 
 - Keep the two versions aligned: a change to a phase goes into both, unless it is
   about running commands, files or subagents.
-- `skills/feature-agent/karpathy-guidelines.md` is the only copy of the guidelines:
-  both versions use it. Never edit it (copied unmodified, MIT, licence next to it).
+- Both skills include the Karpathy guidelines, copied unmodified (headings one level
+  down; MIT, licence in `karpathy-guidelines-LICENSE.txt`): never edit them, and keep
+  the two copies identical.
 - On every change bump `version` in `.claude-plugin/plugin.json` and in
   `.claude-plugin/marketplace.json`.

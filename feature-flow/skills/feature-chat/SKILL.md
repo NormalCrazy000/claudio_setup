@@ -52,10 +52,10 @@ Give in chat the content of the feature file, for the user to save as
     ## Steps
     - [ ] 1. <what changes> → verify: <the test that proves it>
 
-As many steps as the feature's complexity needs (one is fine), each small enough for
-one commit and leaving all tests passing. If a step can't be tested, write how to
-check it instead. Wait for approval; on changes, give the updated content and ask
-again.
+As few steps as possible (one is fine): each one costs the user a round of copy, run
+and paste. Each step must still leave all tests passing. If a step can't be tested,
+write how to check it instead. Wait for approval, and also offer to merge all steps
+into a single one; on changes, give the updated content and ask again.
 
 ## 4. Implement
 

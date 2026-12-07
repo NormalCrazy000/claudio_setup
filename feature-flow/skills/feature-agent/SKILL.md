@@ -47,7 +47,8 @@ Write `feature/<short-name>.md` at the git root:
 
 As many steps as the feature's complexity needs (one is fine), each small enough for
 one commit and leaving all tests passing. If a step can't be tested, write how to
-check it instead. Wait for approval; on changes, update the file and ask again.
+check it instead. Wait for approval, and also offer to merge all steps into a single
+one; on changes, update the file and ask again.
 
 ## 4. Implement
 

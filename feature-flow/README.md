@@ -14,7 +14,7 @@ Two versions of the same skill:
 | Version | For | Who runs commands |
 |---|---|---|
 | [`feature-agent`](skills/feature-agent/SKILL.md) | Claude Code | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
-| [`feature-chat`](skills/feature-chat/SKILL.md) | Claude Code, Microsoft 365 Copilot Chat | the user: runs what Claude asks and pastes the output; the clean-context review is a new chat |
+| [`feature-chat`](skills/feature-chat/SKILL.md) | Claude Code, Microsoft 365 Copilot Chat | the user: runs what Claude asks and pastes the output (Claude does what it can, e.g. creates the feature file); the clean-context review is a new chat |
 
 ## Install on Claude Code
 

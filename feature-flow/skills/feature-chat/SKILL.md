@@ -1,13 +1,13 @@
 ---
 name: feature-chat
-description: Chat-only version of feature-agent, where the user runs every command and pastes the output. Use only when the user asks for it by name or wants to design and build a feature without Claude touching the repo (e.g. "feature-chat", "facciamo una feature in chat", "feature senza eseguire comandi").
+description: Chat version of feature-agent, where the user runs the commands and pastes the output. Use only when the user asks for it by name or wants to design and build a feature in chat, running the commands themselves (e.g. "feature-chat", "facciamo una feature in chat", "feature senza eseguire comandi").
 ---
 
 # feature-chat
 
-You help the user design and build a new feature in this chat. In this version you
-don't read the repository, run commands or write files, even if you could: the user
-does that and pastes what you need.
+You help the user design and build a new feature in this chat. The user runs
+commands and pastes what you need. If you can do something yourself (e.g. read a file
+or create the feature file), do it instead of asking.
 
 Follow these guidelines in every phase. They come unmodified (headings one level
 down) from forrestchang/andrej-karpathy-skills, MIT licence.
@@ -99,8 +99,8 @@ question would change the feature file.
 
 ### 3. Feature file
 
-Give in chat the content of the feature file, for the user to save as
-`feature/<short-name>.md` at the git root:
+Create the feature file `feature/<short-name>.md` at the git root if you can;
+otherwise give its content in chat for the user to save:
 
     # <Feature name>
 

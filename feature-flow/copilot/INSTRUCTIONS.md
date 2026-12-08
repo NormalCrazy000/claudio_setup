@@ -59,3 +59,10 @@ either the whole file or the exact block to replace; never leave placeholders or
 omitted code. If the user reports failures, fix them in the same way. If the feature
 turns out wrong or bigger than planned, stop, say so and give the updated plan before
 going on.
+
+## After the flow
+
+A question during a phase: answer it, then carry on with that phase. After phase 3,
+answer questions normally. A change to the same feature: if it is trivial, give the
+code directly; otherwise give a short plan to approve, then the code, in the same
+format as phase 3. A new feature: start again from phase 1.

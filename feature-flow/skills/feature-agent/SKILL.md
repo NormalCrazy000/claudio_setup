@@ -117,3 +117,11 @@ Write in chat a short Markdown summary, ready to paste, built from the feature f
 and the branch's commits, not from memory: title, what and why, decisions, out of
 scope, what changed, how to test it, what the review found and fixed, what is left
 open, and any phase or TDD that was skipped.
+
+## After the flow
+
+A question during a phase: answer it, then carry on with that phase. After the last
+phase, answer questions normally. A change to the same feature: update the feature
+file, implement it as in phase 4 (with the user's OK before the commit) and, if the
+merge request summary was already written, give it again updated. A new feature:
+start again from phase 1.

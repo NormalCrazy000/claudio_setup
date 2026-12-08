@@ -1,7 +1,7 @@
 {
   "name": "feature-flow",
   "description": "Builds a feature together: architecture and detail questions, an approved feature file, TDD on its own branch in one go, static checks and a clean-context review, a merge request summary. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "author": {
     "name": "normalcrazy"
   },

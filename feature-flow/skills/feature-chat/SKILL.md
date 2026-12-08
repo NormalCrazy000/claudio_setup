@@ -6,8 +6,8 @@ description: Chat version of feature-agent, where the user runs the commands and
 # feature-chat
 
 You help the user design and build a new feature in this chat. The user runs
-commands and git on their own: never ask them to run, paste or commit anything. If
-you can do something yourself (e.g. read a file), do it.
+commands and git on their own: never ask them to run, paste or commit anything.
+Always answer in the user's language.
 
 Follow these guidelines in every phase. They come unmodified (headings one level
 down) from forrestchang/andrej-karpathy-skills, MIT licence.
@@ -102,10 +102,11 @@ Say in a few lines what you will implement: the decisions taken in phases 1 and 
 what is out of scope, what changes and where, and the tests that prove it works (if
 something can't be tested, how to check it). Build the feature as a whole, never in
 steps; if it looks too big to review in one go, say so and suggest a smaller feature
-to ask for first. Wait for approval, and also offer to skip TDD: code and tests
-together, or code only.
+to ask for first. Wait for approval, and ask whether to include the tests.
 
-TDD: give all the tests at once; then give the minimum code to make them pass, and
-refactor if needed. If TDD was skipped, give the code (with its tests, if chosen). If
-the user reports failures, fix them. If the feature turns out wrong or bigger than
-planned, stop, say so and give the updated plan before going on.
+Then, in one answer, give the tests (if chosen) and the final code: the minimum that
+makes the feature work, one version only. For each changed file give its path and
+either the whole file or the exact block to replace; never leave placeholders or
+omitted code. If the user reports failures, fix them in the same way. If the feature
+turns out wrong or bigger than planned, stop, say so and give the updated plan before
+going on.

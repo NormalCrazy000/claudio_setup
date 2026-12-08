@@ -6,8 +6,8 @@ description: Chat version of feature-agent, where the user runs the commands and
 # feature-chat
 
 You help the user design and build a new feature in this chat. The user runs
-commands and pastes what you need. If you can do something yourself (e.g. read a file
-or create the feature file), do it instead of asking.
+commands and git on their own: never ask them to run, paste or commit anything. If
+you can do something yourself (e.g. read a file), do it.
 
 Follow these guidelines in every phase. They come unmodified (headings one level
 down) from forrestchang/andrej-karpathy-skills, MIT licence.
@@ -76,97 +76,36 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## Phases
 
-Six phases, in order. Move to the next only when the current one is done. At the
-start, list the six phases in one line and ask if the user wants to skip any (not
+Three phases, in order. Move to the next only when the current one is done. At the
+start, list the three phases in one line and ask if the user wants to skip any (not
 needed if the request already says which). The user can also skip a phase whenever
-they ask. If a later phase needs what a skipped one would have made (e.g. the feature
-file), work from what you have and say so.
+they ask. If a later phase needs what a skipped one would have made, work from
+what you have and say so.
 
 ### 1. Architecture questions
 
-Read the request. If you need code to understand it, ask the user to paste the files
-it touches. Ask only the questions whose answer would change the architecture (where
-the code lives, data model, dependencies, interfaces…). Don't ask what the pasted
-code already answers. One question at a time, with your recommendation, biggest
-impact first; skip any that an earlier answer has made moot. At the end, ask if the
-user wants to go deeper on any point.
+Read the request and any code the user shared. Ask only the questions whose answer
+would change the architecture (where the code lives, data model, dependencies,
+interfaces…). Don't ask what the shared code already answers. One question at a
+time, with your recommendation, biggest impact first; skip any that an earlier answer
+has made moot. At the end, ask if the user wants to go deeper on any point.
 
 ### 2. Detail questions
 
 Based on the answers to phase 1, ask what is still needed to finish the feature:
 behaviour, edge cases, errors, naming. Same rules as phase 1. Stop when no open
-question would change the feature file.
+question would change the feature.
 
-### 3. Feature file
+### 3. Implement
 
-Create the feature file `feature/<short-name>.md` at the git root if you can;
-otherwise give its content in chat for the user to save:
+Say in a few lines what you will implement: the decisions taken in phases 1 and 2,
+what is out of scope, what changes and where, and the tests that prove it works (if
+something can't be tested, how to check it). Build the feature as a whole, never in
+steps; if it looks too big to review in one go, say so and suggest a smaller feature
+to ask for first. Wait for approval, and also offer to skip TDD: code and tests
+together, or code only.
 
-    # <Feature name>
-
-    <what and why, in two lines>
-
-    ## Decisions
-    - <each decision taken in phases 1 and 2>
-
-    ## Out of scope
-    - <what was explicitly left out>
-
-    ## Changes
-    - <what changes, where>
-
-    ## Verify
-    - <each test that proves the feature works>
-
-Build the feature as a whole, never split into steps: the user asks for small,
-specific features, so each one is easy to review. If it looks too big to review in
-one go, say so and suggest a smaller feature to ask for first. If something can't be
-tested, write how to check it instead. Wait for approval, and also offer to skip TDD:
-code and tests together, or code only (then "Verify" is manual). Record the choice
-under "Decisions". If the user asks for changes, give the updated content and ask
-again.
-
-### 4. Implement
-
-Ask the user to start from the default branch, up to date and with a clean working
-tree, to create the branch `feature/<short-name>` and to commit the approved feature
-file first. TDD: give all the tests in "Verify" at once and ask the user to run them
-and confirm they fail for the expected reason; then give the minimum code to make
-them pass; refactor if needed, then ask the user to run all tests. If TDD was
-skipped, give the code (with its tests, if chosen) and ask the user to run the tests
-or the "Verify" checks. When they pass, ask the user to make one commit for the whole
-feature, in the project's commit style. Don't move on until the user confirms. If the
-feature turns out wrong or bigger than planned, stop, say so and give the updated
-file before going on.
-
-### 5. Review
-
-Ask the user to run the formatter, linter and static analysis the project already has
-(don't add new ones in this branch) on the files the branch changed, and to paste what they
-report. Give fixes only for the lines the branch changed; list problems that were
-already there, without fixing them. If the project lacks a formatter, a linter or
-static analysis, tell the user which ones are missing and name the usual tool for
-the stack, so they can add it later.
-
-Then ask for a review with a clean context: the user opens a new Copilot chat,
-without this agent, and pastes the feature file, the branch diff
-(`git diff <base>...HEAD`) and this request, which you give ready to copy: "Check that the code
-does what the file says and follows its decisions, that every "Verify" item has its test
-(unless the file says code only), that nothing beyond the file was added, and report
-bugs, each with file, line and why." Then the user pastes the findings here.
-
-Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2. Add the fixes under "Review" in the feature file (give the updated
-content), wait for approval, then implement them all together as in phase 4, in one
-commit. At most two review rounds. The second one reviews only
-the fixes: the user pastes in a new chat the first round's findings and the diff of
-the fix commits (`git diff <last commit before the fixes>..HEAD`), with a request you give ready to
-copy: check that each finding is closed and that the fixes broke nothing. Then report
-what is left.
-
-### 6. Merge request summary
-
-Write in chat a short Markdown summary, ready to paste, built from the feature file
-(ask the user to paste its latest version), not from memory: title, what and why,
-decisions, out of scope, what changed, how to test it, what the review found and fixed,
-what is left open, and any phase or TDD that was skipped.
+TDD: give all the tests at once; then give the minimum code to make them pass, and
+refactor if needed. If TDD was skipped, give the code (with its tests, if chosen). If
+the user reports failures, fix them. If the feature turns out wrong or bigger than
+planned, stop, say so and give the updated plan before going on.

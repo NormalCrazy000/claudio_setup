@@ -15,7 +15,7 @@ Two versions of the same flow:
 | Version | For | Who runs commands |
 |---|---|---|
 | [`feature-agent`](skills/feature-agent/SKILL.md) | Claude Code (skill in the plugin) | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
-| [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md) | Microsoft 365 Copilot Chat (agent instructions, not in the plugin) | the user, on their own: the agent never asks them to run, paste or commit anything, and gives each changed file whole or the exact block to replace |
+| [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md) | Microsoft 365 Copilot Chat (agent instructions, not in the plugin) | the user: the agent gives each changed file whole or the exact block to replace |
 
 ## Install on Claude Code
 

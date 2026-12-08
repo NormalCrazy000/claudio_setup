@@ -28,6 +28,12 @@ needed if the request already says which). The user can also skip a phase whenev
 they ask. If a later phase needs what a skipped one would have made (e.g. the feature
 file), work from what you have and say so.
 
+Trivial requests: if the request is trivial, skip phases 1 and 2 and the question
+above without asking, say so in one line and start from phase 3. Trivial means all of
+these: there is only one reasonable way to do it, it touches one place, and the user
+has nothing to decide (e.g. a rename, an obvious one-line fix, a field added following
+an existing pattern). If in doubt, it is not trivial.
+
 ### 1. Architecture questions
 
 Read the request and the code it touches. Ask only the questions whose answer would

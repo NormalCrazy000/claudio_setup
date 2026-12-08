@@ -5,17 +5,17 @@ architecture questions, detail questions (one at a time, with a recommendation),
 feature file saved in `feature/<name>.md` to approve, TDD on the branch
 `feature/<name>` (the whole feature in one go, no steps), a review (formatter, lint,
 static analysis, then a review with a clean context against the feature file), and a
-merge request text to paste. The chat version is simpler, for weaker models: the same
+merge request text to paste. The Copilot version is simpler, for weaker models: the same
 questions, then a short plan to approve and the complete code in one answer. Both
 include the same short coding rules, adapted from the Karpathy guidelines, for every
 phase.
 
-Two versions of the same skill:
+Two versions of the same flow:
 
 | Version | For | Who runs commands |
 |---|---|---|
-| [`feature-agent`](skills/feature-agent/SKILL.md) | Claude Code | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
-| [`feature-chat`](skills/feature-chat/SKILL.md) | Claude Code, Microsoft 365 Copilot Chat | the user, on their own: Claude never asks them to run, paste or commit anything, and gives each changed file whole or the exact block to replace |
+| [`feature-agent`](skills/feature-agent/SKILL.md) | Claude Code (skill in the plugin) | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
+| [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md) | Microsoft 365 Copilot Chat (agent instructions, not in the plugin) | the user, on their own: the agent never asks them to run, paste or commit anything, and gives each changed file whole or the exact block to replace |
 
 ## Install on Claude Code
 
@@ -26,18 +26,15 @@ From a local clone of this repo:
 /plugin install feature-flow@feature-flow
 ```
 
-Both skills are installed. Say e.g. "facciamo una feature" (or call
-`/feature-flow:feature-agent`) for the agent version, and "facciamo una feature in
-chat" (or call `/feature-flow:feature-chat`) for the chat version.
+Say e.g. "facciamo una feature", or call `/feature-flow:feature-agent`.
 
 ## Install on Microsoft 365 Copilot Chat
 
 1. Create an agent (e.g. "Feature") → Edit → Configure.
-2. Instructions: paste the content of [`skills/feature-chat/SKILL.md`](skills/feature-chat/SKILL.md),
-   without the front matter (the lines between the two `---` at the top).
+2. Instructions: paste the whole content of [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md).
 
 ## Licence
 
-MIT. The coding rules in both skills are adapted from the Karpathy guidelines in
+MIT. The coding rules in both versions are adapted from the Karpathy guidelines in
 [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills),
 MIT: licence in [`karpathy-guidelines-LICENSE.txt`](karpathy-guidelines-LICENSE.txt).

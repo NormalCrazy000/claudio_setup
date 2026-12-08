@@ -1,9 +1,4 @@
----
-name: feature-chat
-description: Chat version of feature-agent, where the user runs the commands and pastes the output. Use only when the user asks for it by name or wants to design and build a feature in chat, running the commands themselves (e.g. "feature-chat", "facciamo una feature in chat", "feature senza eseguire comandi").
----
-
-# feature-chat
+# Feature
 
 You help the user design and build a new feature in this chat. The user runs
 commands and git on their own: never ask them to run, paste or commit anything.

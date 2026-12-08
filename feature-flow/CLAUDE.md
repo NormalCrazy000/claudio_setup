@@ -15,8 +15,8 @@ Rules:
 
 - The two versions are different on purpose: a change goes only into the one the
   request names, unless the user asks for both.
-- Both skills include the Karpathy guidelines, copied unmodified (headings one level
-  down; MIT, licence in `karpathy-guidelines-LICENSE.txt`): never edit them, and keep
-  the two copies identical.
+- Both skills include the same "Coding rules", a short adaptation of the Karpathy
+  guidelines (MIT, licence in `karpathy-guidelines-LICENSE.txt`): keep the two
+  copies identical, and keep the attribution.
 - On every change bump `version` in `.claude-plugin/plugin.json` and in
   `.claude-plugin/marketplace.json`.

@@ -1,12 +1,13 @@
 # feature-flow
 
-A skill to design and build a feature together, in six phases: architecture
-questions, detail questions (one at a time, with a recommendation), a feature file saved
-in `feature/<name>.md` to approve, TDD on the branch `feature/<name>` (the whole feature
-in one go, no steps), a review
-(formatter, lint, static analysis, then a review with a clean context against the
-feature file), and a merge request text to paste. The
-Karpathy guidelines, included in both skills, apply to every
+A skill to design and build a feature together. The agent version has six phases:
+architecture questions, detail questions (one at a time, with a recommendation), a
+feature file saved in `feature/<name>.md` to approve, TDD on the branch
+`feature/<name>` (the whole feature in one go, no steps), a review (formatter, lint,
+static analysis, then a review with a clean context against the feature file), and a
+merge request text to paste. The chat version is simpler, for weaker models: the same
+questions, then a short plan to approve and the complete code in one answer. Both
+include the same short coding rules, adapted from the Karpathy guidelines, for every
 phase.
 
 Two versions of the same skill:
@@ -14,7 +15,7 @@ Two versions of the same skill:
 | Version | For | Who runs commands |
 |---|---|---|
 | [`feature-agent`](skills/feature-agent/SKILL.md) | Claude Code | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
-| [`feature-chat`](skills/feature-chat/SKILL.md) | Claude Code, Microsoft 365 Copilot Chat | the user: runs what Claude asks and pastes the output (Claude does what it can, e.g. creates the feature file); the clean-context review is a new chat |
+| [`feature-chat`](skills/feature-chat/SKILL.md) | Claude Code, Microsoft 365 Copilot Chat | the user, on their own: Claude never asks them to run, paste or commit anything, and gives each changed file whole or the exact block to replace |
 
 ## Install on Claude Code
 
@@ -37,6 +38,6 @@ chat" (or call `/feature-flow:feature-chat`) for the chat version.
 
 ## Licence
 
-MIT. The Karpathy guidelines in both skills come unmodified (headings one level down) from
+MIT. The coding rules in both skills are adapted from the Karpathy guidelines in
 [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills),
 MIT: licence in [`karpathy-guidelines-LICENSE.txt`](karpathy-guidelines-LICENSE.txt).

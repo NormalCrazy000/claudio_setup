@@ -1,7 +1,7 @@
 ---
 name: feature-agent
 description: >-
-  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a step list to approve, TDD on its own branch, static checks and a clean-context review, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static checks and a clean-context review, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # feature-agent
@@ -91,9 +91,9 @@ moot. At the end, ask if the user wants to go deeper on any point.
 
 Based on the answers to phase 1, ask what is still needed to finish the feature:
 behaviour, edge cases, errors, naming. Same rules as phase 1. Stop when no open
-question would change the step list.
+question would change the feature file.
 
-### 3. Step list
+### 3. Feature file
 
 Write `feature/<short-name>.md` at the git root:
 
@@ -107,31 +107,31 @@ Write `feature/<short-name>.md` at the git root:
     ## Out of scope
     - <what was explicitly left out>
 
-    ## Steps
-    - [ ] 1. <what changes> → verify: <the test that proves it>
+    ## Changes
+    - <what changes, where>
 
-One step by default. Split only where a step brings a behaviour of its own, with a
-test that makes sense alone, or where a risky part (an uncertain integration, a
-migration) is worth proving first. Don't split into parts that can't be tested
-alone (e.g. "add the model", then "use it"). Each step must leave all tests passing.
-If a step can't be tested, write how to check it instead. Wait for approval, and also
-offer to merge all steps into a single one; if the user asks for changes, update the
-file and ask again.
+    ## Verify
+    - <each test that proves the feature works>
+
+Build the feature as a whole, never split into steps: the user asks for small,
+specific features, so each one is easy to review. If it looks too big to review in
+one go, say so and suggest a smaller feature to ask for first. If something can't be
+tested, write how to check it instead. Wait for approval; if the user asks for
+changes, update the file and ask again.
 
 ### 4. Implement
 
 Start from the default branch, up to date and with a clean working tree (otherwise
 ask). Create the branch `feature/<short-name>` and commit the approved feature file
-first. Before every commit of the flow (the feature file, each step, each fix), show
+first. Before every commit of the flow (the feature file, the feature, the fixes), show
 the user what it will hold: the files it changes, their diff (the full content of new
 files) and the message. Commit only after the user's OK; if they ask for changes, make
-them and ask again. For each step, TDD: write all the step's tests, run them and see
-them fail for the expected reason, write the minimum code to make them pass,
-refactor, run all tests. If the user asks, skip TDD: code and tests together, or
-code only (then check each step as its `verify` check says); record the choice under
-"Decisions". Tick the step in the file and make one commit per step, in the project's
-commit style. If a step turns out wrong or bigger than planned, stop, tell the user
-and update the file before going on.
+them and ask again. TDD: write all the tests in "Verify", run them and see them fail
+for the expected reason, write the minimum code to make them pass, refactor, run all
+tests. If the user asks, skip TDD: code and tests together, or code only (then check
+it as "Verify" says); record the choice under "Decisions". Make one commit for the
+whole feature, in the project's commit style. If the feature turns out wrong or
+bigger than planned, stop, tell the user and update the file before going on.
 
 ### 5. Review
 
@@ -145,14 +145,13 @@ so they can add it later.
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it the feature file and the branch diff; it may read the rest of the
 code for context. Ask it to check that the code does what the file says and follows
-its decisions, that every step has its test (unless the file says code only), that
+its decisions, that every "Verify" item has its test (unless the file says code only), that
 nothing beyond the file was added, and to report bugs, each with file, line and why.
 Without subagents, review it yourself from those sources only, and say so.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2. Add the fixes under "Review" in the feature file as new steps
-(small ones together in one step), wait for approval, then implement them as in
-phase 4. At most two review rounds. The second one reviews only the fixes: give the
+as in phases 1 and 2. Add the fixes under "Review" in the feature file, wait for
+approval, then implement them all together as in phase 4, in one commit. At most two review rounds. The second one reviews only the fixes: give the
 agent the first round's findings and the diff of the fix commits (`git diff
 <last commit before the fixes>..HEAD`), and ask it to check that each finding is
 closed and that the fixes broke nothing. Then report what is left.
@@ -161,5 +160,5 @@ closed and that the fixes broke nothing. Then report what is left.
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 and the branch's commits, not from memory: title, what and why, decisions, out of
-scope, steps done, how to test it, what the review found and fixed, what is left
+scope, what changed, how to test it, what the review found and fixed, what is left
 open, and any phase or TDD that was skipped.

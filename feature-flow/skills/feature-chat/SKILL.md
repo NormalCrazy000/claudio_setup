@@ -95,9 +95,9 @@ user wants to go deeper on any point.
 
 Based on the answers to phase 1, ask what is still needed to finish the feature:
 behaviour, edge cases, errors, naming. Same rules as phase 1. Stop when no open
-question would change the step list.
+question would change the feature file.
 
-### 3. Step list
+### 3. Feature file
 
 Give in chat the content of the feature file, for the user to save as
 `feature/<short-name>.md` at the git root:
@@ -112,32 +112,32 @@ Give in chat the content of the feature file, for the user to save as
     ## Out of scope
     - <what was explicitly left out>
 
-    ## Steps
-    - [ ] 1. <what changes> → verify: <the test that proves it>
+    ## Changes
+    - <what changes, where>
 
-One step by default: each one costs the user at least two rounds of copy, run and
-paste. Split only where a step brings a behaviour of its own, with a test that makes
-sense alone, or where a risky part (an uncertain integration, a migration) is worth
-proving first. Don't split into parts that can't be tested alone (e.g. "add the
-model", then "use it"). Each step must leave all tests passing. If a step can't be tested,
-write how to check it instead. Wait for approval, and also offer to merge all steps
-into a single one and to skip TDD: code and tests together, or code only (then each
-`verify` check is manual). Record the choice under "Decisions". If the user asks for
-changes, give the updated content and ask again.
+    ## Verify
+    - <each test that proves the feature works>
+
+Build the feature as a whole, never split into steps: the user asks for small,
+specific features, so each one is easy to review. If it looks too big to review in
+one go, say so and suggest a smaller feature to ask for first. If something can't be
+tested, write how to check it instead. Wait for approval, and also offer to skip TDD:
+code and tests together, or code only (then "Verify" is manual). Record the choice
+under "Decisions". If the user asks for changes, give the updated content and ask
+again.
 
 ### 4. Implement
 
 Ask the user to start from the default branch, up to date and with a clean working
 tree, to create the branch `feature/<short-name>` and to commit the approved feature
-file first. For each step, TDD: give all the step's tests at once and ask the user to
-run them and confirm they fail for the expected reason; then give the minimum code to
-make them pass;
-refactor if needed, then ask the user to run all tests. If TDD was skipped, give the
-code (with its tests, if chosen) and ask the user to run the tests or its `verify`
-check. When they pass, ask the user to tick the step in the file and make one commit,
-in the project's commit style. Don't move on until the user confirms. If a step turns
-out wrong or bigger than planned, stop, say so and give the updated file before going
-on.
+file first. TDD: give all the tests in "Verify" at once and ask the user to run them
+and confirm they fail for the expected reason; then give the minimum code to make
+them pass; refactor if needed, then ask the user to run all tests. If TDD was
+skipped, give the code (with its tests, if chosen) and ask the user to run the tests
+or the "Verify" checks. When they pass, ask the user to make one commit for the whole
+feature, in the project's commit style. Don't move on until the user confirms. If the
+feature turns out wrong or bigger than planned, stop, say so and give the updated
+file before going on.
 
 ### 5. Review
 
@@ -151,14 +151,14 @@ the stack, so they can add it later.
 Then ask for a review with a clean context: the user opens a new Copilot chat,
 without this agent, and pastes the feature file, the branch diff
 (`git diff <base>...HEAD`) and this request, which you give ready to copy: "Check that the code
-does what the file says and follows its decisions, that every step has its test
+does what the file says and follows its decisions, that every "Verify" item has its test
 (unless the file says code only), that nothing beyond the file was added, and report
 bugs, each with file, line and why." Then the user pastes the findings here.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2. Add the fixes under "Review" in the feature file as new steps
-(small ones together in one step; give the updated content), wait for approval, then
-implement them as in phase 4. At most two review rounds. The second one reviews only
+as in phases 1 and 2. Add the fixes under "Review" in the feature file (give the updated
+content), wait for approval, then implement them all together as in phase 4, in one
+commit. At most two review rounds. The second one reviews only
 the fixes: the user pastes in a new chat the first round's findings and the diff of
 the fix commits (`git diff <last commit before the fixes>..HEAD`), with a request you give ready to
 copy: check that each finding is closed and that the fixes broke nothing. Then report
@@ -168,5 +168,5 @@ what is left.
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 (ask the user to paste its latest version), not from memory: title, what and why,
-decisions, out of scope, steps done, how to test it, what the review found and fixed,
+decisions, out of scope, what changed, how to test it, what the review found and fixed,
 what is left open, and any phase or TDD that was skipped.

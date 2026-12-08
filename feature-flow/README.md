@@ -1,8 +1,9 @@
 # feature-flow
 
 A skill to design and build a feature together, in six phases: architecture
-questions, detail questions (one at a time, with a recommendation), a step list saved
-in `feature/<name>.md` to approve, TDD on the branch `feature/<name>`, a review
+questions, detail questions (one at a time, with a recommendation), a feature file saved
+in `feature/<name>.md` to approve, TDD on the branch `feature/<name>` (the whole feature
+in one go, no steps), a review
 (formatter, lint, static analysis, then a review with a clean context against the
 feature file), and a merge request text to paste. The
 Karpathy guidelines, included in both skills, apply to every

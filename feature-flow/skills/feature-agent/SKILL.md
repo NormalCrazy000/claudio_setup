@@ -81,12 +81,21 @@ ask). Create the branch `feature/<short-name>` and commit the approved feature f
 first. Before every commit of the flow (the feature file, the feature, the fixes), show
 the user what it will hold: the files it changes, their diff (the full content of new
 files) and the message. Commit only after the user's OK; if they ask for changes, make
-them and ask again. TDD: write all the tests in "Verify", run them and see them fail
+them and ask again. Before writing code, run the existing tests and note the ones that
+already fail: leave them alone and tell the user. TDD: write all the tests in "Verify", run them and see them fail
 for the expected reason, write the minimum code to make them pass, refactor, run all
 tests. If the user asks, skip TDD: code and tests together, or code only (then check
 it as "Verify" says); record the choice under "Decisions". Make one commit for the
-whole feature, in the project's commit style. If the feature turns out wrong or
-bigger than planned, stop, tell the user and update the file before going on.
+whole feature, in the project's commit style.
+
+If the plan changes (the feature turns out wrong, bigger than planned, or needs a
+decision the file doesn't cover), stop and go back to phase 3: ask what is needed as
+in phases 1 and 2, update the feature file and wait for approval; if the feature has
+grown too big, suggest a smaller one as phase 3 says. Then resume from the new or
+changed "Verify" items (with TDD, see their tests fail first) and put the updated file
+in the feature commit. Stop and tell the user what you saw, instead of working around
+it, when a test fails for an unexpected reason, the tests can't be run, or a problem
+is still there after two attempts.
 
 ### 5. Review
 
@@ -105,7 +114,7 @@ nothing beyond the file was added, and to report bugs, each with file, line and 
 Without subagents, review it yourself from those sources only, and say so.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2. Add the fixes under "Review" in the feature file, wait for
+as in phases 1 and 2 and add it under "Decisions" too. Add the fixes under "Review" in the feature file, wait for
 approval, then implement them all together as in phase 4, in one commit. At most two review rounds. The second one reviews only the fixes: give the
 agent the first round's findings and the diff of the fix commits (`git diff
 <last commit before the fixes>..HEAD`), and ask it to check that each finding is
@@ -136,7 +145,7 @@ open, the docs pages added or updated, and any phase or TDD that was skipped.
 
 A question during a phase: answer it, then carry on with that phase. After the last
 phase, answer questions normally. A change to the same feature: update the feature
-file, implement it as in phase 4 (with the user's OK before the commit) and, if the
+file and wait for approval as in phase 3, implement it as in phase 4 (with the user's OK before the commit) and, if the
 docs were already written, update them as in phase 6; if the merge request summary
 was already written, give it again updated. A new feature:
 start again from phase 1.

@@ -1,10 +1,12 @@
 # feature-flow
 
-A skill to design and build a feature together. The agent version has six phases:
+A skill to design and build a feature together. The agent version has seven phases:
 architecture questions, detail questions (one at a time, with a recommendation), a
 feature file saved in `feature/<name>.md` to approve, TDD on the branch
 `feature/<name>` (the whole feature in one go, no steps), a review (formatter, lint,
-static analysis, then a review with a clean context against the feature file), and a
+static analysis, then a review with a clean context against the feature file), the
+feature documented in `docs/` (existing pages updated, new ones linked from the
+`docs/README.md` index, so the folder grows into a guide to the whole project), and a
 merge request text to paste. The Copilot version is simpler, for weaker models: the same
 questions, then a short plan to approve and the complete code in one answer. Both
 include the same short coding rules, adapted from the Karpathy guidelines, for every

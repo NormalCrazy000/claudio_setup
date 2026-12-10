@@ -1,7 +1,7 @@
 ---
 name: feature-agent
 description: >-
-  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static checks and a clean-context review, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static checks and a clean-context review, the feature documented in docs/ as part of a guide to the whole project, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # feature-agent
@@ -22,8 +22,8 @@ Follow these rules in every phase. Adapted from forrestchang/andrej-karpathy-ski
 
 ## Phases
 
-Six phases, in order. Move to the next only when the current one is done. At the
-start, list the six phases in one line and ask if the user wants to skip any (not
+Seven phases, in order. Move to the next only when the current one is done. At the
+start, list the seven phases in one line and ask if the user wants to skip any (not
 needed if the request already says which). The user can also skip a phase whenever
 they ask. If a later phase needs what a skipped one would have made (e.g. the feature
 file), work from what you have and say so.
@@ -111,17 +111,32 @@ agent the first round's findings and the diff of the fix commits (`git diff
 <last commit before the fixes>..HEAD`), and ask it to check that each finding is
 closed and that the fixes broke nothing. Then report what is left.
 
-### 6. Merge request summary
+### 6. Documentation
+
+Document the feature in `docs/` at the git root, so that over time the folder becomes
+a guide to the whole project. Describe how the project works now, not its history:
+the feature file keeps the why. Read `docs/` first and follow its structure, format
+and language (e.g. a site generator's navigation). If a page already covers the part
+of the project the feature touches, update it; add a new page only for a new part.
+Each page says what that part does, how it is used, where its code lives and how it
+connects to the other parts, with links to the related pages, and from them back to
+it where useful. Keep `docs/README.md` as the index, one line per page grouped by
+area (create it if missing), and fix what the feature made false in other pages. If
+the feature changes nothing a reader of the docs needs to know, say so and skip this
+phase. Commit on the feature branch, asking first as in phase 4.
+
+### 7. Merge request summary
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 and the branch's commits, not from memory: title, what and why, decisions, out of
 scope, what changed, how to test it, what the review found and fixed, what is left
-open, and any phase or TDD that was skipped.
+open, the docs pages added or updated, and any phase or TDD that was skipped.
 
 ## After the flow
 
 A question during a phase: answer it, then carry on with that phase. After the last
 phase, answer questions normally. A change to the same feature: update the feature
 file, implement it as in phase 4 (with the user's OK before the commit) and, if the
-merge request summary was already written, give it again updated. A new feature:
+docs were already written, update them as in phase 6; if the merge request summary
+was already written, give it again updated. A new feature:
 start again from phase 1.

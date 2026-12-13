@@ -28,7 +28,11 @@ is still open, or how it could be used: no pending actions such as "change the
 password" or "revoke the key", no "to do later" about security, no secrets. A fix
 is described as what changes ("validate the path parameter"), not as the attack it
 stops. Whatever security problem is left unhandled, found in any phase, tell the
-user in chat only, saying it is left out of those texts.
+user in chat only, saying it is left out of those texts, and offer to record it
+somewhere private so it isn't lost when the session ends: the local `security-audit/`
+report if there is one (as a new numbered fix, in its format), a private security
+advisory on GitHub, or a confidential issue on GitLab. Record it only after the
+user's OK, and never in a tracked file.
 
 ## Phases
 

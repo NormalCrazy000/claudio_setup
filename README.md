@@ -12,7 +12,6 @@ touching the others.
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`senior-java-copilot/`](senior-java-copilot/) | Microsoft 365 Copilot Chat agent "Senior Java" (Java/Spring backend), for chat-only use: instructions, starter prompts and 6 knowledge files taken unmodified from existing MIT skills (superpowers, mattpocock/skills, addyosmani/agent-skills, Karpathy guidelines). Setup in its README | in use |
 | [`feature-flow/`](feature-flow/) | Plugin `feature-flow`: one skill to design and build a feature together (architecture and detail questions, approved feature file, TDD on a branch in one go, static, security and dependency checks and clean-context review, docs in `docs/` that grow into a project guide, MR text), as a Claude Code skill (`feature-agent`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin); and `security-audit`, a security audit of the whole repository with a local report by severity and a list of fixes. Setup in its README | in use |
 | [`token-statusline/`](token-statusline/) | **Claude Code only (for now).** Status line script (bash + jq), not a plugin, showing context window, tokens of the last request and of the session (new vs re-read from cache), and plan limits (5h / weekly) with reset times, at zero token cost. Setup in its README | in use |
 
@@ -42,4 +41,4 @@ explains.
 ## License
 
 [MIT](LICENSE). Files copied from other projects keep their own licence, stated next
-to them (e.g. `senior-java-copilot/licenses/`).
+to them (e.g. `feature-flow/karpathy-guidelines-LICENSE.txt`).

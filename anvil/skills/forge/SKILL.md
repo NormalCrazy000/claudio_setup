@@ -1,7 +1,7 @@
 ---
 name: forge
 description: >-
-  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, a request too big split into parts merged into one parent branch, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the code written with comments, the project's existing documentation updated, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user wants to design and build a feature or change together, from the first questions to a branch ready to merge (questions, an approved feature file, TDD on its own branch, checks and a clean-context review, docs, a merge request summary; big requests split into parts), or to make a fix from a sentinel report (e.g. "nuova feature", "facciamo una feature", "let's build a feature", "fai la fix 3 di security-audit/…").
 ---
 
 # forge
@@ -52,10 +52,12 @@ they ask. If a later phase needs what a skipped one would have made (e.g. the fe
 file), work from what you have and say so.
 
 Trivial requests: if the request is trivial, skip phases 1 and 2 and the question
-above without asking, say so in one line and start from phase 3. Trivial means all of
-these: there is only one reasonable way to do it, it touches one place, and the user
-has nothing to decide (e.g. a rename, an obvious one-line fix, a field added following
-an existing pattern). If in doubt, it is not trivial.
+above without asking, say so in one line and start from phase 3, with a short feature
+file; in phase 4 commit it together with the feature, in one commit, so one OK is
+enough. Trivial means all of these: there is only one reasonable way to do it, it
+touches one place, and the user has nothing to decide (e.g. a rename, an obvious
+one-line fix, a field added following an existing pattern). If in doubt, it is not
+trivial.
 
 ### 1. Architecture questions
 
@@ -91,6 +93,9 @@ Write `feature/<short-name>.md` at the git root:
     ## Verify
     - <each test that proves the feature works>
 
+    ## Review
+    - <the fixes from the review, added in phase 5>
+
 Build the feature as a whole, never split into steps: the user asks for small,
 specific features, so each one is easy to review. If it looks too big to review in
 one go, say so and suggest splitting it into smaller features, built one at a time and
@@ -102,8 +107,9 @@ changes, update the file and ask again.
 
 Start from the default branch (from the parent branch, for a part of a split
 feature: see "Split features"), up to date and with a clean working tree (otherwise
-ask; an untracked `security-audit/` report doesn't count). Create the branch
-`feature/<short-name>` and commit the approved feature file first. Before writing
+ask; the untracked feature files and a `security-audit/` report don't count).
+Create the branch `feature/<short-name>` and commit the approved feature file first
+(for a trivial request, together with the feature). Before writing
 code, run the existing tests and note the ones that already fail: leave them alone and
 tell the user. TDD: write all the tests in "Verify", run them and see them fail for the
 expected reason, write the minimum code to make them pass, refactor, run all tests. If
@@ -131,61 +137,68 @@ is still there after two attempts.
 
 ### 5. Review
 
-Run the formatter, linter and static analysis the project already has (don't add new
-ones) on the files the branch changed. Fix what they report in the lines the branch
-changed and commit; list problems that were already
-there, without fixing them.
+Five steps, in order:
 
-Then tell the user which checks the project lacks, locally (a pre-commit hook, a
-script or task of the project, the build) and in the CI pipeline: formatter, linter,
-tests, static security analysis, secret scanning, dependency audit (the project's,
-development and CI dependencies), automatic dependency updates (e.g. Dependabot,
-Renovate) and a security linter for the pipeline (e.g. `zizmor`). For each missing
-one, say whether it is missing locally, in CI or in both, and name the usual tool for
-the stack and where to add it, so they can add it later, e.g. as a feature of its
-own. Say also when a check runs but can fail without failing the pipeline. Only
-suggest: don't add or install anything.
+1. Project checks. Run the formatter, linter and static analysis the project already
+   has (don't add new ones) on the files the branch changed. Fix what they report in
+   the lines the branch changed and commit; list problems that were already there,
+   without fixing them.
+2. Missing checks. Tell the user which checks the project lacks, locally (a
+   pre-commit hook, a script or task of the project, the build) and in the CI
+   pipeline: formatter, linter, tests, static security analysis, secret scanning,
+   dependency audit (the project's, development and CI dependencies), automatic
+   dependency updates (e.g. Dependabot, Renovate) and a security linter for the
+   pipeline (e.g. `zizmor`). For each missing one, say whether it is missing locally,
+   in CI or in both, and name the usual tool for the stack and where to add it, so
+   they can add it later, e.g. as a feature of its own. Say also when a check runs
+   but can fail without failing the pipeline. Only suggest: don't add or install
+   anything. Give the full list once: if you already gave it in this session, or a
+   `security-audit/` report lists the checks in place, say only what changed since.
+3. Dependencies. If the branch added dependencies or changed their versions, check
+   each one, in any of three groups:
+   - the project's;
+   - local development: dev dependency groups, build and test tools, linters,
+     pre-commit hooks, devcontainer and local compose images, runtime versions
+     pinned in the repository (e.g. `.nvmrc`, `.tool-versions`);
+   - the CI pipeline's: actions, orbs and templates, the images jobs run in, tools
+     the pipeline installs.
 
-If the branch added dependencies or changed their versions, check each one, whether
-it is the project's, a local development one (dev dependency groups, build and test
-tools, linters, pre-commit hooks, devcontainer and local compose images, runtime
-versions pinned in the repository, e.g. `.nvmrc`, `.tool-versions`) or the CI
-pipeline's (actions, orbs and templates, the images jobs run in, tools the pipeline
-installs): that the version is the latest stable one the project can use, that it is
-maintained and not past its end of life, and that it has no known vulnerabilities,
-using the project's audit tool if it has one (e.g. `npm audit`, `pip-audit`, OWASP
-Dependency-Check; make sure it covers the dev groups too), an image scanner for
-images (e.g. `trivy image`), or the registry, release pages and advisories
-otherwise. Report what you find; change a version only after the user's OK, and
-commit it.
+   Check that the version is the latest stable one the project can use, that it is
+   maintained and not past its end of life, and that it has no known
+   vulnerabilities. Use the project's audit tool if it has one (e.g. `npm audit`,
+   `pip-audit`, OWASP Dependency-Check; make sure it covers the dev groups too), an
+   image scanner for images (e.g. `trivy image`), or the registry, release pages and
+   advisories otherwise. Report what you find; change a version only after the
+   user's OK, and commit it.
+4. CI pipeline. If the branch changed the pipeline (e.g. `.github/workflows/`,
+   `.gitlab-ci.yml`, `Jenkinsfile`, or the scripts it calls), check the changes for
+   security, with the CI's security linter if the project has one (e.g. `zizmor`):
+   no secrets printed in logs or available to code from forks or untrusted pull
+   requests; no untrusted input (branch names, titles, commit messages) put straight
+   into shell commands; tokens with only the permissions the job needs; third-party
+   actions and images pinned to a commit or digest; no tools downloaded and run
+   without checking them (e.g. `curl | sh`); deploy jobs limited to protected
+   branches or environments. Report and fix as in step 3.
+5. Clean-context review. Have the code reviewed by an agent with a clean context (a
+   subagent, if available). It sees nothing of this session, so write in its prompt
+   all it needs: the feature file, the branch diff and what to check; it may read the
+   rest of the code for context. Ask it to check that the code does what the file
+   says and follows its decisions, that every "Verify" item has its test (unless the
+   file says code only), that the new code is commented as phase 4 says, that nothing
+   beyond the file was added, and to report bugs and security problems in the changed
+   code (unvalidated input, injection, secrets in the code, missing permission
+   checks, sensitive data in logs or errors) and, if the pipeline changed, the CI
+   problems of step 4, written out in full; each with file, line and why. Without
+   subagents, review it yourself from those sources only, and say so.
 
-If the branch changed the CI pipeline (e.g. `.github/workflows/`, `.gitlab-ci.yml`,
-`Jenkinsfile`, or the scripts it calls), check the changes for security, with the
-CI's security linter if the project has one (e.g. `zizmor`): no secrets printed in
-logs or available to code from forks or untrusted pull requests, no untrusted input
-(branch names, titles, commit messages) put straight into shell commands, tokens with
-only the permissions the job needs, third-party actions and images pinned to a commit
-or digest, no tools downloaded and run without checking them (e.g. `curl | sh`),
-deploy jobs limited to protected branches or environments. Report and fix as above.
-
-Then have the code reviewed by an agent with a clean context (a subagent, if
-available). Give it the feature file and the branch diff; it may read the rest of the
-code for context. Ask it to check that the code does what the file says and follows
-its decisions, that every "Verify" item has its test (unless the file says code
-only), that the new code is commented as phase 4 says, that nothing beyond the file
-was added, and to report bugs and security problems in the changed code and CI
-pipeline (unvalidated input, injection, secrets in the code,
-missing permission checks, sensitive data in logs or errors, the CI problems above),
-each with file, line and why.
-Without subagents, review it yourself from those sources only, and say so.
-
-Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2 and add it under "Decisions" too. Add the fixes under "Review"
-in the feature file, wait for approval, then implement them all together as in phase
-4, in one commit. At most two review rounds. The second one reviews only the fixes:
-give the agent the first round's findings and the diff of the fix commits (`git diff
-<last commit before the fixes>..HEAD`), and ask it to check that each finding is
-closed and that the fixes broke nothing. Then report what is left.
+Check each finding of step 5 yourself and drop the wrong ones. If a fix needs a
+decision, ask as in phases 1 and 2 and add it under "Decisions" too. Add the fixes
+under "Review" in the feature file, wait for approval, then implement them all
+together as in phase 4, in one commit. At most two review rounds. The second one
+reviews only the fixes: give the agent the first round's findings and the diff of the
+fix commits (`git diff <last commit before the fixes>..HEAD`), and ask it to check
+that each finding is closed and that the fixes broke nothing. Then report what is
+left.
 
 ### 6. Documentation
 
@@ -212,6 +225,10 @@ changed, how to test it, the dependencies added or updated and the CI pipeline
 changes with what their checks found, what the review found and fixed, what is left
 open, the documentation updated, and any phase or TDD that was skipped.
 
+If the feature makes a fix from a `security-audit/` report, when you give the summary
+offer to mark that fix as done in the report, with the line `- Done: branch
+feature/<short-name>` under it; the report isn't tracked, so this needs no commit.
+
 ## Split features
 
 When the user agrees to split a request that is too big, build it as n smaller
@@ -223,12 +240,15 @@ branch holds the whole request:
    each with its short name and one line on what it does. Each part must work and be
    reviewable on its own. Wait for approval. Then, starting as phase 4 says, create
    the parent branch `feature/<short-name>` and commit the parent file on it.
-2. Each part, in order, goes through phases 1 to 6, with these differences. In
-   phases 1 and 2 ask only what the parent file doesn't already answer. Its feature
-   file is `feature/<short-name>--<part>.md` and its branch is
-   `feature/<short-name>--<part>`, created from the parent branch, up to date (git
-   doesn't allow `feature/<short-name>/<part>` next to `feature/<short-name>`). In
-   phase 5 the branch diff is the one against the parent branch.
+2. Each part, in order, goes through phases 1 to 6, with these differences. Before it
+   starts, if the default branch has moved ahead of the parent branch, say so, show
+   the commits it would bring in and ask whether to merge it into the parent branch
+   first; if that merge isn't clean, stop and tell the user. In phases 1 and 2 ask
+   only what the parent file doesn't already answer. Its feature file is
+   `feature/<short-name>--<part>.md` and its branch is `feature/<short-name>--<part>`,
+   created from the parent branch, up to date (git doesn't allow
+   `feature/<short-name>/<part>` next to `feature/<short-name>`). In phase 5 the
+   branch diff is the one against the parent branch.
 3. At the end of a part, instead of phase 7, merge it into the parent branch: show
    the user the part's commits and ask; after their OK, run `git merge --no-ff` on
    the parent branch, so each part stays one merge in the history. If the merge isn't

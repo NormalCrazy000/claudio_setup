@@ -51,6 +51,12 @@ say e.g. "audit di sicurezza", or call `/anvil:sentinel`.
 1. Create an agent (e.g. "Feature") → Edit → Configure.
 2. Instructions: paste the whole content of [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md).
 
+## Testing a change
+
+[`evals/scenarios.md`](evals/scenarios.md) lists fixed scenarios for both skills,
+each with what to say and what must happen: run the ones of the skill you changed, on
+a throwaway repository.
+
 ## Licence
 
 MIT. The coding rules in both versions are adapted from the Karpathy guidelines in

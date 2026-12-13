@@ -1,7 +1,7 @@
 ---
 name: sentinel
 description: >-
-  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency (the project's, the local development ones and those of the CI pipeline) checked for known vulnerabilities and outdated versions, the CI pipeline's security, static security analysis, a review of the sensitive parts of the code, which checks run locally and in CI and which are missing, and a local report with the findings by severity and a list of fixes to make, by hand or with forge (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
+  Use when the user wants a security audit of a whole repository, not of one change: secrets (git history included), dependencies (project, local dev and CI), the CI pipeline, static analysis, a code review and the checks missing locally and in CI, ending in a local report with a list of fixes by severity; it changes no code (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
 ---
 
 # sentinel
@@ -14,17 +14,33 @@ decides when and how to make them, by hand or with forge.
 ## Steps
 
 Seven steps, in order. At the start, say which stack and which CI you found, find out
-whether the repository is public (e.g. `gh repo view`, `glab repo view`), list the
-seven steps in one line and ask if the user wants to skip any or limit the audit to
-part of the repository (not needed if the request already says so).
+whether the repository is public (e.g. `gh repo view`, `glab repo view`; if no CLI can
+tell, ask the user), list the seven steps in one line and ask if the user wants to
+skip any or limit the audit to part of the repository (not needed if the request
+already says so).
 
 Tools: use the ones the project or the machine already has. If one a step needs is
 missing, name it and ask whether to install it, run it another way (e.g. a container)
 or skip it; never install anything without the user's OK. Whatever was not checked,
 or checked with a weaker method, goes in the report.
 
-Secrets: never write a secret's value in full, in chat or in the report; show only
-its first and last characters.
+Secrets: never write a secret's value, in chat or in the report; show at most four
+of its characters in all (its first and last two), and none if it is shorter than 16.
+
+Severity, for every finding except the missing checks of step 6, which have their
+own:
+
+- critical: exploitable now from outside, with serious damage (a secret that still
+  works, remote code execution, authentication bypass, a CI job that runs untrusted
+  code with access to secrets);
+- high: exploitable, but only under a condition (a signed-in user, a specific
+  configuration), or it exposes sensitive data;
+- medium: a weakness that makes an attack easier, or a missing defence;
+- low: hardening and good practice.
+
+For known vulnerabilities in dependencies, start from the advisory's own severity
+(e.g. its CVSS score) and lower it only if the vulnerable code is not reachable,
+saying why.
 
 ### 1. Secrets
 
@@ -112,17 +128,21 @@ linter, tests) are low.
 
 ### 7. Report
 
-Check each finding yourself and drop the wrong ones and the duplicates. Then turn
-them into fixes: one per finding, except findings with the same fix, which become
-one (e.g. all the dependency updates). Write `security-audit/<YYYY-MM-DD>.md` at the
-git root:
+Check each finding yourself and drop the wrong ones and the duplicates. Then turn them
+into fixes: one per finding, except findings with the same fix, which become one (e.g.
+all the dependency updates). If `security-audit/` already holds a report, compare with
+the latest one: each of its fixes whose problem this audit no longer finds is closed;
+one marked done whose problem is still found is open, say so. Write
+`security-audit/<YYYY-MM-DD>.md` at the git root (if it exists, `<YYYY-MM-DD>-2.md`,
+and so on):
 
     # Security audit <YYYY-MM-DD>
 
     <scope, commit audited, stack, public or private, in two lines>
 
     ## Summary
-    <how many fixes per severity; the list of fixes, one line each>
+    <how many fixes per severity; the list of fixes, one line each; which fixes
+    of the last report are closed>
 
     ## Checks in place
     | Check | Locally | In CI |

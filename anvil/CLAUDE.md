@@ -14,6 +14,8 @@ One flow in two versions, plus a skill to audit a whole repository:
   agent's Instructions, so keep it under 8000 characters. It is simpler on purpose,
   for weaker models: three phases (architecture questions, detail
   questions, implement), no feature file, review or merge request summary.
+- `evals/scenarios.md`: fixed scenarios to run by hand on a throwaway repository,
+  to check that a change didn't make a skill worse.
 
 Rules:
 
@@ -22,5 +24,7 @@ Rules:
 - Both versions include the same "Coding rules", a short adaptation of the Karpathy
   guidelines (MIT, licence in `karpathy-guidelines-LICENSE.txt`): keep the two
   copies identical, and keep the attribution.
+- After changing a skill, run its scenarios in `evals/scenarios.md`, or say they
+  were not run; when a skill's behaviour changes on purpose, update its scenarios.
 - On every change bump `version` in `.claude-plugin/plugin.json` and in
   `.claude-plugin/marketplace.json`.

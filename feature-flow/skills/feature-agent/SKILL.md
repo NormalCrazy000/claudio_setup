@@ -20,6 +20,16 @@ Follow these rules in every phase. Adapted from forrestchang/andrej-karpathy-ski
   don't fix them.
 - Remove only the imports, variables and functions your own change made unused.
 
+## Security in shared texts
+
+The docs, the merge request summary, the feature file and the commit messages can
+be read by others, attackers included. Never write in them a security weakness that
+is still open, or how it could be used: no pending actions such as "change the
+password" or "revoke the key", no "to do later" about security, no secrets. A fix
+is described as what changes ("validate the path parameter"), not as the attack it
+stops. Whatever security problem is left unhandled, found in any phase, tell the
+user in chat only, saying it is left out of those texts.
+
 ## Phases
 
 Seven phases, in order. Move to the next only when the current one is done. At the
@@ -142,14 +152,17 @@ connects to the other parts, with links to the related pages, and from them back
 it where useful. Keep `docs/README.md` as the index, one line per page grouped by
 area (create it if missing), and fix what the feature made false in other pages. If
 the feature changes nothing a reader of the docs needs to know, say so and skip this
-phase. Commit on the feature branch, asking first as in phase 4.
+phase. Follow "Security in shared texts". Commit on the feature branch, asking first as in phase 4.
 
 ### 7. Merge request summary
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 and the branch's commits, not from memory: title, what and why, decisions, out of
 scope, what changed, how to test it, the dependencies added or updated and what their
-check found, what the review found and fixed, what is left open, the docs pages added or updated, and any phase or TDD that was skipped.
+check found, what the review found and fixed, what is left open, the docs pages added
+or updated, and any phase or TDD that was skipped. Follow "Security in shared texts":
+before giving the summary, check it for open security problems and pending security
+actions, take them out and list them in chat, apart from the summary.
 
 ## After the flow
 

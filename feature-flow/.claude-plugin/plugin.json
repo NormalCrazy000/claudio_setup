@@ -1,7 +1,7 @@
 {
   "name": "feature-flow",
   "description": "Builds a feature together: architecture and detail questions, an approved feature file, TDD on its own branch in one go, static, security and dependency checks and a clean-context review, the feature documented in docs/, a merge request summary. Plus security-audit: a security audit of the whole repository (secrets in the git history, dependencies, static analysis, code review) with a local report by severity and a list of fixes. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "author": {
     "name": "normalcrazy"
   },

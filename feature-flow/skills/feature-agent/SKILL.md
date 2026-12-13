@@ -77,7 +77,7 @@ changes, update the file and ask again.
 ### 4. Implement
 
 Start from the default branch, up to date and with a clean working tree (otherwise
-ask). Create the branch `feature/<short-name>` and commit the approved feature file
+ask; an untracked `security-audit/` report doesn't count). Create the branch `feature/<short-name>` and commit the approved feature file
 first. Before every commit of the flow (the feature file, the feature, the fixes), show
 the user what it will hold: the files it changes, their diff (the full content of new
 files) and the message. Commit only after the user's OK; if they ask for changes, make

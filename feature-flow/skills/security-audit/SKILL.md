@@ -1,0 +1,110 @@
+---
+name: security-audit
+description: >-
+  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency checked for known vulnerabilities and outdated versions, static security analysis, a review of the sensitive parts of the code, and a local report with the findings by severity and a list of fixes to make, by hand or with feature-agent (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
+---
+
+# security-audit
+
+Audit the whole repository at the git root as it is now, including what was written
+without feature-agent. Only look and report: don't change code, dependencies or
+configuration, and don't commit. The report ends with a list of fixes; the user
+decides when and how to make them, by hand or with feature-agent.
+
+## Steps
+
+Five steps, in order. At the start, say which stack you found, find out whether the
+repository is public (e.g. `gh repo view`, `glab repo view`), list the five steps
+in one line and ask if the user wants to skip any or limit the audit to part of the
+repository (not needed if the request already says so).
+
+Tools: use the ones the project or the machine already has. If one a step needs is
+missing, name it and ask whether to install it, run it another way (e.g. a container)
+or skip it; never install anything without the user's OK. Whatever was not checked,
+or checked with a weaker method, goes in the report.
+
+Secrets: never write a secret's value in full, in chat or in the report; show only
+its first and last characters.
+
+### 1. Secrets
+
+Look for keys, tokens, passwords, private keys and connection strings in the current
+files and in the whole git history (e.g. `gitleaks git`), and for files like `.env`
+that are tracked or not ignored. A secret found only in the history is still exposed:
+it must be revoked and replaced, removing it from the code is not enough.
+
+### 2. Dependencies
+
+Check every dependency, transitive ones included, with the stack's audit tool (e.g.
+`npm audit`, `pip-audit`, `cargo audit`, OWASP Dependency-Check): known
+vulnerabilities, with their identifier and the first fixed version. Note also the
+direct dependencies that are far behind their latest stable version or no longer
+maintained.
+
+### 3. Static analysis
+
+Run the security analysis the project already has; if it has none, use a SAST tool
+for the stack (e.g. Semgrep, CodeQL, Bandit, SpotBugs with Find Security Bugs), asking
+first as above. Keep only the findings about security.
+
+### 4. Code review
+
+Read the parts where security matters: authentication and sessions, permission
+checks, every input from outside (HTTP, files, CLI, messages, environment), queries
+and commands built from input (injection), file paths, deserialization, cryptography
+and randomness, sensitive data in logs and errors, configuration (debug mode, CORS,
+TLS, default credentials). On a large repository, split it by area among agents with
+a clean context (subagents, if available), each asked to report problems with file,
+line and why.
+
+### 5. Report
+
+Check each finding yourself and drop the wrong ones and the duplicates. Then turn
+them into fixes: one per finding, except findings with the same fix, which become
+one (e.g. all the dependency updates). Write `security-audit/<YYYY-MM-DD>.md` at the
+git root:
+
+    # Security audit <YYYY-MM-DD>
+
+    <scope, commit audited, stack, public or private, in two lines>
+
+    ## Summary
+    <how many fixes per severity; the list of fixes, one line each>
+
+    ## First, by you
+    - <each exposed secret to revoke and replace, masked, and where it was>
+
+    ## Fixes
+
+    ### 1. <title> (<critical | high | medium | low>)
+    - Where: <file:line, dependency or commit, all of them>
+    - Problem: <what is wrong and what an attacker could do>
+    - Fix: <what to change>
+    - Check: <how to prove it is fixed: a test, a command, an audit run clean>
+
+    ### 2. ...
+
+    ## Not checked
+    - <steps skipped, tools missing, parts left out, and why>
+
+Number the fixes from 1, most severe first. Each one must stand on its own: the user
+will copy one ("fix 3 of security-audit/<date>.md", or the text itself) into a new
+session, for feature-agent or for the model directly, so it must say everything
+needed to make it without reading the rest of the report or the other fixes: repeat
+what is shared, never write "as in fix 2". Leave out "First, by you" if no secret
+is exposed: revoking a secret happens outside the code, so only the user can do it.
+
+If the repository is public, add after the summary: exposed secrets must be
+considered already stolen and revoked at once; commit messages, feature files and
+merge request texts should describe the change, not the attack; push a fix only
+when it is ready and merge it soon; for critical and high fixes, prefer a private
+fix (on GitHub, a private security advisory and its temporary private fork).
+
+Don't commit the report: while the problems are open it maps them for anyone who can
+read the repository. Say so, and suggest adding `security-audit/` to `.gitignore`.
+
+End in chat with the summary and the report's path, and say that each fix can be
+done on its own, one per session, by giving its number and the report's path to
+feature-agent or to the model. If the project has no checks in CI for secrets,
+dependencies and static analysis, say that this audit covers only today and suggest
+adding them, so that every later change is checked whoever makes it.

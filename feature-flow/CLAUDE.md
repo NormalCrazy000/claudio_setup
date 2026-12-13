@@ -1,9 +1,14 @@
 # feature-flow
 
-One flow in two versions:
+One flow in two versions, plus a skill to audit a whole repository:
 
-- `skills/feature-agent/SKILL.md`: Claude Code skill, the only one in the plugin
-  (runs commands, writes files, uses a subagent for the review).
+- `skills/feature-agent/SKILL.md`: Claude Code skill (runs commands, writes files,
+  uses a subagent for the review).
+- `skills/security-audit/SKILL.md`: Claude Code skill that audits the whole
+  repository, past changes included, and writes a local report with a list of
+  fixes, for the user to make by hand or with feature-agent; it changes no code. It
+  has no Copilot version, and the rules below about the two versions don't apply
+  to it.
 - `copilot/INSTRUCTIONS.md`: Microsoft 365 Copilot Chat agent, not a skill and not
   part of the plugin (the user runs commands and git). It goes in the
   agent's Instructions, so keep it under 8000 characters. It is simpler on purpose,

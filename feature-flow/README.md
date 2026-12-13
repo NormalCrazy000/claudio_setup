@@ -13,6 +13,13 @@ questions, then a short plan to approve and the complete code in one answer. Bot
 include the same short coding rules, adapted from the Karpathy guidelines, for every
 phase.
 
+The plugin also has `security-audit`, for what was built without the flow: it audits
+the whole repository (secrets in the files and in the git history, every dependency,
+static security analysis, a review of the sensitive code) and writes a report in
+`security-audit/<date>.md`, kept out of git, with the findings by severity and a list
+of fixes, most severe first, each ready to make by hand or to give to
+`feature-agent`. It changes nothing, and it has no Copilot version.
+
 Two versions of the same flow:
 
 | Version | For | Who runs commands |
@@ -29,7 +36,8 @@ From a local clone of this repo:
 /plugin install feature-flow@feature-flow
 ```
 
-Say e.g. "facciamo una feature", or call `/feature-flow:feature-agent`.
+Say e.g. "facciamo una feature", or call `/feature-flow:feature-agent`. For an audit,
+say e.g. "audit di sicurezza", or call `/feature-flow:security-audit`.
 
 ## Install on Microsoft 365 Copilot Chat
 

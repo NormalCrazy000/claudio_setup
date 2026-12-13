@@ -127,9 +127,17 @@ is still there after two attempts.
 Run the formatter, linter and static analysis the project already has (don't add new
 ones) on the files the branch changed. Fix what they report in the lines the branch
 changed and commit (asking first, as in phase 4); list problems that were already
-there, without fixing them. If the project lacks a formatter, a linter or static
-analysis, tell the user which ones are missing and name the usual tool for the stack,
-so they can add it later.
+there, without fixing them.
+
+Then tell the user which checks the project lacks, locally (a pre-commit hook, a
+script or task of the project, the build) and in the CI pipeline: formatter, linter,
+tests, static security analysis, secret scanning, dependency audit (the project's,
+development and CI dependencies), automatic dependency updates (e.g. Dependabot,
+Renovate) and a security linter for the pipeline (e.g. `zizmor`). For each missing
+one, say whether it is missing locally, in CI or in both, and name the usual tool for
+the stack and where to add it, so they can add it later, e.g. as a feature of its
+own. Say also when a check runs but can fail without failing the pipeline. Only
+suggest: don't add or install anything.
 
 If the branch added dependencies or changed their versions, check each one, whether
 it is the project's, a local development one (dev dependency groups, build and test

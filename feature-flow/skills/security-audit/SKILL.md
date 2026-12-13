@@ -1,7 +1,7 @@
 ---
 name: security-audit
 description: >-
-  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency (the project's, the local development ones and those of the CI pipeline) checked for known vulnerabilities and outdated versions, the CI pipeline's security, static security analysis, a review of the sensitive parts of the code, and a local report with the findings by severity and a list of fixes to make, by hand or with feature-agent (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
+  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency (the project's, the local development ones and those of the CI pipeline) checked for known vulnerabilities and outdated versions, the CI pipeline's security, static security analysis, a review of the sensitive parts of the code, which checks run locally and in CI and which are missing, and a local report with the findings by severity and a list of fixes to make, by hand or with feature-agent (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
 ---
 
 # security-audit
@@ -13,8 +13,8 @@ decides when and how to make them, by hand or with feature-agent.
 
 ## Steps
 
-Six steps, in order. At the start, say which stack and which CI you found, find out
-whether the repository is public (e.g. `gh repo view`, `glab repo view`), list the six steps
+Seven steps, in order. At the start, say which stack and which CI you found, find out
+whether the repository is public (e.g. `gh repo view`, `glab repo view`), list the seven steps
 in one line and ask if the user wants to skip any or limit the audit to part of the
 repository (not needed if the request already says so).
 
@@ -88,7 +88,30 @@ TLS, default credentials). On a large repository, split it by area among agents 
 a clean context (subagents, if available), each asked to report problems with file,
 line and why.
 
-### 6. Report
+### 6. Checks in place
+
+Find out which automatic checks the project has, locally and in CI, so that what is
+missing can be added and every later change is checked, whoever makes it and however
+it is made. For each check, see whether it runs locally (a pre-commit hook, a script
+or task of the project, the build), in the CI pipeline, in both or nowhere:
+
+- formatter;
+- linter;
+- tests;
+- static security analysis;
+- secret scanning;
+- dependency audit, for the project's, the development and the CI dependencies;
+- automatic dependency updates (e.g. Dependabot, Renovate), the CI ones included;
+- security linter for the CI pipeline (e.g. `zizmor` for GitHub Actions).
+
+A check that exists but doesn't block anything (e.g. it can fail without failing the
+pipeline) counts as weak: say so. Each missing or weak check becomes a fix: name the
+usual tool for the stack and where to add it (the pre-commit hook or project script
+locally, a job in the pipeline in CI). Missing security checks (static analysis,
+secrets, dependencies, pipeline) are medium, missing quality checks (formatter,
+linter, tests) are low. Only check and suggest: don't install or add anything.
+
+### 7. Report
 
 Check each finding yourself and drop the wrong ones and the duplicates. Then turn
 them into fixes: one per finding, except findings with the same fix, which become
@@ -101,6 +124,11 @@ git root:
 
     ## Summary
     <how many fixes per severity; the list of fixes, one line each>
+
+    ## Checks in place
+    | Check | Locally | In CI |
+    |---|---|---|
+    | <each check of step 6> | <yes, weak or no, and where> | <yes, weak or no, and where> |
 
     ## First, by you
     - <each exposed secret to revoke and replace, masked, and where it was>
@@ -122,7 +150,7 @@ Number the fixes from 1, most severe first. Each one must stand on its own: the 
 will copy one ("fix 3 of security-audit/<date>.md", or the text itself) into a new
 session, for feature-agent or for the model directly, so it must say everything
 needed to make it without reading the rest of the report or the other fixes: repeat
-what is shared, never write "as in fix 2". Leave out "First, by you" if no secret
+what is shared, never write "as in fix 2". Leave out "Checks in place" if step 6 was skipped, and "First, by you" if no secret
 is exposed: revoking a secret happens outside the code, so only the user can do it.
 
 If the repository is public, add after the summary: exposed secrets must be
@@ -136,6 +164,6 @@ read the repository. Say so, and suggest adding `security-audit/` to `.gitignore
 
 End in chat with the summary and the report's path, and say that each fix can be
 done on its own, one per session, by giving its number and the report's path to
-feature-agent or to the model. If the project has no checks in CI for secrets,
-dependencies and static analysis, say that this audit covers only today and suggest
-adding them, so that every later change is checked whoever makes it.
+feature-agent or to the model. If checks are missing, locally or in CI, say that
+this audit covers only today and that the fixes for those checks are what keeps the
+project checked afterwards.

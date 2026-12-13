@@ -18,7 +18,8 @@ phase.
 The plugin also has `security-audit`, for what was built without the flow: it audits
 the whole repository (secrets in the files and in the git history, every dependency
 of the project, of local development and of the CI pipeline, the CI pipeline's
-security, static security analysis, a review of the sensitive code) and writes a report in
+security, static security analysis, a review of the sensitive code, the automatic checks
+missing locally and in CI) and writes a report in
 `security-audit/<date>.md`, kept out of git, with the findings by severity and a list
 of fixes, most severe first, each ready to make by hand or to give to
 `feature-agent`. It changes nothing, and it has no Copilot version.

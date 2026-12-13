@@ -12,8 +12,7 @@ touching the others.
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`feature-flow/`](feature-flow/) | Plugin `feature-flow`: one skill to design and build a feature together (architecture and detail questions, approved feature file, TDD on a branch in one go, static, security and dependency checks and clean-context review, docs in `docs/` that grow into a project guide, MR text), as a Claude Code skill (`feature-agent`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin); and `security-audit`, a security audit of the whole repository with a local report by severity and a list of fixes. Setup in its README | in use |
-| [`token-statusline/`](token-statusline/) | **Claude Code only (for now).** Status line script (bash + jq), not a plugin, showing context window, tokens of the last request and of the session (new vs re-read from cache), and plan limits (5h / weekly) with reset times, at zero token cost. Setup in its README | in use |
+| [`feature-flow/`](feature-flow/) | Plugin `feature-flow`: one skill to design and build a feature together (architecture and detail questions, approved feature file, TDD on a branch in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and clean-context review, docs in `docs/` that grow into a project guide, MR text), as a Claude Code skill (`feature-agent`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin); and `security-audit`, a security audit of the whole repository, CI pipeline and dev and CI dependencies included, with a local report by severity and a list of fixes. Setup in its README | in use |
 
 ## Adding a new experiment
 
@@ -30,13 +29,6 @@ Each plugin folder is its own marketplace. To install one from a local clone:
 /plugin marketplace add ./feature-flow
 /plugin install feature-flow@feature-flow
 ```
-
-## Using the status line from here
-
-`token-statusline/` is not a plugin: it is a script that Claude Code runs as its
-status line. It works only in Claude Code for now. Point `statusLine` in
-`~/.claude/settings.json` at it, as its [README](token-statusline/README.md#install)
-explains.
 
 ## License
 

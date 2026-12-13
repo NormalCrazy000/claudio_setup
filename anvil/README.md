@@ -10,7 +10,10 @@ changes, then a review with a clean context against the feature file, security
 included), the
 project's existing documentation updated (only what the feature made false or users
 need to know; no new docs folder), and a
-merge request text to paste, written only when the branch is ready to merge. The Copilot version is simpler, for weaker models: the same
+merge request text to paste, written only when the branch is ready to merge. A request
+too big to review in one go can be split into parts, each built with the whole flow
+on its own branch and merged into one parent branch `feature/<name>`, which in the end
+holds the whole request and gets a single merge request text. The Copilot version is simpler, for weaker models: the same
 questions, then a short plan to approve and the complete code in one answer. Both
 include the same short coding rules, adapted from the Karpathy guidelines, for every
 phase.

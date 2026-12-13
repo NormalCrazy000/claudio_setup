@@ -1,7 +1,7 @@
 ---
 name: forge
 description: >-
-  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the code written with comments, the project's existing documentation updated, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, a request too big split into parts merged into one parent branch, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the code written with comments, the project's existing documentation updated, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # forge
@@ -84,13 +84,15 @@ Write `feature/<short-name>.md` at the git root:
 
 Build the feature as a whole, never split into steps: the user asks for small,
 specific features, so each one is easy to review. If it looks too big to review in
-one go, say so and suggest a smaller feature to ask for first. If something can't be
+one go, say so and suggest splitting it into smaller features, built one at a time and
+gathered on one branch (see "Split features"). If something can't be
 tested, write how to check it instead. Wait for approval; if the user asks for
 changes, update the file and ask again.
 
 ### 4. Implement
 
-Start from the default branch, up to date and with a clean working tree (otherwise
+Start from the default branch (from the parent branch, for a part of a split
+feature: see "Split features"), up to date and with a clean working tree (otherwise
 ask; an untracked `security-audit/` report doesn't count). Create the branch `feature/<short-name>` and commit the approved feature file
 first. Before every commit of the flow (the feature file, the feature, the fixes), show
 the user what it will hold: the files it changes, their diff (the full content of new
@@ -116,7 +118,7 @@ existing code, update the comments your change made false.
 If the plan changes (the feature turns out wrong, bigger than planned, or needs a
 decision the file doesn't cover), stop and go back to phase 3: ask what is needed as
 in phases 1 and 2, update the feature file and wait for approval; if the feature has
-grown too big, suggest a smaller one as phase 3 says. Then resume from the new or
+grown too big, suggest splitting it as phase 3 says. Then resume from the new or
 changed "Verify" items (with TDD, see their tests fail first) and put the updated file
 in the feature commit. Stop and tell the user what you saw, instead of working around
 it, when a test fails for an unexpected reason, the tests can't be run, or a problem
@@ -207,6 +209,40 @@ updated, and any phase or TDD that was skipped. Follow "Security in shared texts
 before giving the summary, check it for open security problems and pending security
 actions, take them out and list them in chat, apart from the summary.
 
+## Split features
+
+When the user agrees to split a request that is too big, build it as n smaller
+features, called parts, and gather them on one branch, so that in the end a single
+branch holds the whole request:
+
+1. Parent file. Write `feature/<short-name>.md` like a feature file, but with
+   "Parts" in place of "Changes" and "Verify": the parts in the order to build them,
+   each with its short name and one line on what it does. Each part must work and be
+   reviewable on its own. Wait for approval. Then, starting as phase 4 says, create
+   the parent branch `feature/<short-name>` and commit the parent file on it (asking
+   first, as in phase 4).
+2. Each part, in order, goes through phases 1 to 6, with these differences. In
+   phases 1 and 2 ask only what the parent file doesn't already answer. Its feature
+   file is `feature/<short-name>--<part>.md` and its branch is
+   `feature/<short-name>--<part>`, created from the parent branch, up to date (git
+   doesn't allow `feature/<short-name>/<part>` next to `feature/<short-name>`). In
+   phase 5 the branch diff is the one against the parent branch.
+3. At the end of a part, instead of phase 7, merge it into the parent branch: show
+   the user the part's commits and ask; after their OK, run `git merge --no-ff` on
+   the parent branch, so each part stays one merge in the history. If the merge isn't
+   clean, stop and tell the user. Then offer to delete the merged part branch.
+4. If a part shows the plan is wrong (a later part must change, a part is missing or
+   no longer needed), update the parent file's "Parts", wait for approval and commit
+   it on the parent branch, asking first.
+5. After the last part, phase 7 is done once, for the parent branch, the one that
+   gets merged into the default branch: build the summary from the parent file,
+   every part's feature file and all the parent branch's commits.
+
+Which parts are done is in git, not in the parent file: they are the part branches
+merged into the parent branch (the `--no-ff` merges in its history). When the user
+resumes a split feature, in this session or a new one, read the parent file and that
+history, say which part comes next and start it from phase 1.
+
 ## After the flow
 
 A question during a phase: answer it, then carry on with that phase. Between phase 6
@@ -216,4 +252,5 @@ implement it as in phase 4 (with the user's OK before the commit) and, if the do
 were already written, update them as in phase 6. Don't write the merge request
 summary after each change: wait until the user says the branch is ready to merge, as
 phase 7 says. Only if it was already written, give it again updated once the change
-is done. A new feature: start again from phase 1.
+is done. A new feature: start again from phase 1; the next part of a split feature:
+see "Split features".

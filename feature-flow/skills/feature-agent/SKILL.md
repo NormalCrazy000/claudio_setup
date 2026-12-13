@@ -1,7 +1,7 @@
 ---
 name: feature-agent
 description: >-
-  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static checks and a clean-context review, the feature documented in docs/ as part of a guide to the whole project, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static, security and dependency checks and a clean-context review, the feature documented in docs/ as part of a guide to the whole project, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # feature-agent
@@ -81,7 +81,8 @@ ask). Create the branch `feature/<short-name>` and commit the approved feature f
 first. Before every commit of the flow (the feature file, the feature, the fixes), show
 the user what it will hold: the files it changes, their diff (the full content of new
 files) and the message. Commit only after the user's OK; if they ask for changes, make
-them and ask again. Before writing code, run the existing tests and note the ones that
+them and ask again. Never commit secrets: if the diff holds keys, tokens,
+passwords or files like `.env`, stop and tell the user. Before writing code, run the existing tests and note the ones that
 already fail: leave them alone and tell the user. TDD: write all the tests in "Verify", run them and see them fail
 for the expected reason, write the minimum code to make them pass, refactor, run all
 tests. If the user asks, skip TDD: code and tests together, or code only (then check
@@ -106,11 +107,20 @@ there, without fixing them. If the project lacks a formatter, a linter or static
 analysis, tell the user which ones are missing and name the usual tool for the stack,
 so they can add it later.
 
+If the branch added dependencies or changed their versions, check each one: that the
+version is the latest stable one the project can use, that it is maintained, and that
+it has no known vulnerabilities, using the project's audit tool if it has one (e.g.
+`npm audit`, `pip-audit`, OWASP Dependency-Check) or the package's registry and
+advisories otherwise. Report what you find; change a version only after the user's OK,
+committing as in phase 4.
+
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it the feature file and the branch diff; it may read the rest of the
 code for context. Ask it to check that the code does what the file says and follows
 its decisions, that every "Verify" item has its test (unless the file says code only), that
-nothing beyond the file was added, and to report bugs, each with file, line and why.
+nothing beyond the file was added, and to report bugs and security problems in the
+changed code (unvalidated input, injection, secrets in the code, missing permission
+checks, sensitive data in logs or errors), each with file, line and why.
 Without subagents, review it yourself from those sources only, and say so.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
@@ -138,8 +148,8 @@ phase. Commit on the feature branch, asking first as in phase 4.
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 and the branch's commits, not from memory: title, what and why, decisions, out of
-scope, what changed, how to test it, what the review found and fixed, what is left
-open, the docs pages added or updated, and any phase or TDD that was skipped.
+scope, what changed, how to test it, the dependencies added or updated and what their
+check found, what the review found and fixed, what is left open, the docs pages added or updated, and any phase or TDD that was skipped.
 
 ## After the flow
 

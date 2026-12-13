@@ -22,17 +22,26 @@ Follow these rules in every phase. Adapted from forrestchang/andrej-karpathy-ski
 
 ## Security in shared texts
 
-The docs, the merge request summary, the feature file and the commit messages can
-be read by others, attackers included. Never write in them a security weakness that
-is still open, or how it could be used: no pending actions such as "change the
-password" or "revoke the key", no "to do later" about security, no secrets. A fix
-is described as what changes ("validate the path parameter"), not as the attack it
-stops. Whatever security problem is left unhandled, found in any phase, tell the
-user in chat only, saying it is left out of those texts, and offer to record it
-somewhere private so it isn't lost when the session ends: the local `security-audit/`
-report if there is one (as a new numbered fix, in its format), a private security
-advisory on GitHub, or a confidential issue on GitLab. Record it only after the
-user's OK, and never in a tracked file.
+The docs, the code comments, the merge request summary, the feature file and the
+commit messages can be read by others, attackers included. Never write in them a
+security weakness that is still open, or how it could be used: no pending actions such
+as "change the password" or "revoke the key", no "to do later" about security, no
+secrets. A fix is described as what changes ("validate the path parameter"), not as
+the attack it stops. Check each of these texts for this before writing or showing it.
+Whatever security problem is left unhandled, found in any phase, tell the user in chat
+only, saying it is left out of those texts, and offer to record it somewhere private
+so it isn't lost when the session ends: the local `security-audit/` report if there is
+one (as a new numbered fix, in its format), a private security advisory on GitHub, or
+a confidential issue on GitLab. Record it only after the user's OK, and never in a
+tracked file.
+
+## Commits
+
+Before every commit of the flow (feature files, the feature, fixes, version changes,
+docs), show the user the files it changes, their diff (the full content of new files)
+and the message, in the project's commit style. Commit only after the user's OK; if
+they ask for changes, make them and ask again. Never commit secrets: if the diff holds
+keys, tokens, passwords or files like `.env`, stop and tell the user.
 
 ## Phases
 
@@ -93,17 +102,14 @@ changes, update the file and ask again.
 
 Start from the default branch (from the parent branch, for a part of a split
 feature: see "Split features"), up to date and with a clean working tree (otherwise
-ask; an untracked `security-audit/` report doesn't count). Create the branch `feature/<short-name>` and commit the approved feature file
-first. Before every commit of the flow (the feature file, the feature, the fixes), show
-the user what it will hold: the files it changes, their diff (the full content of new
-files) and the message. Commit only after the user's OK; if they ask for changes, make
-them and ask again. Never commit secrets: if the diff holds keys, tokens,
-passwords or files like `.env`, stop and tell the user. Before writing code, run the existing tests and note the ones that
-already fail: leave them alone and tell the user. TDD: write all the tests in "Verify", run them and see them fail
-for the expected reason, write the minimum code to make them pass, refactor, run all
-tests. If the user asks, skip TDD: code and tests together, or code only (then check
-it as "Verify" says); record the choice under "Decisions". Make one commit for the
-whole feature, in the project's commit style.
+ask; an untracked `security-audit/` report doesn't count). Create the branch
+`feature/<short-name>` and commit the approved feature file first. Before writing
+code, run the existing tests and note the ones that already fail: leave them alone and
+tell the user. TDD: write all the tests in "Verify", run them and see them fail for the
+expected reason, write the minimum code to make them pass, refactor, run all tests. If
+the user asks, skip TDD: code and tests together, or code only (then check it as
+"Verify" says); record the choice under "Decisions". Make one commit for the whole
+feature.
 
 Comment the code you write, tests included. Give every new class, function and
 module a doc comment in the project's format (e.g. Javadoc, docstrings, JSDoc): what
@@ -111,8 +117,7 @@ it does, its parameters, what it returns and the errors it raises. Inside the co
 add a short comment wherever the why isn't obvious from the code itself: a business
 rule, a workaround, a limit, a choice taken from the feature file's "Decisions". Don't
 repeat line by line what the code already says. Write the comments in the language
-of the project's existing comments (English if there are none), and follow
-"Security in shared texts": comments are read by others too. When you change
+of the project's existing comments (English if there are none). When you change
 existing code, update the comments your change made false.
 
 If the plan changes (the feature turns out wrong, bigger than planned, or needs a
@@ -128,7 +133,7 @@ is still there after two attempts.
 
 Run the formatter, linter and static analysis the project already has (don't add new
 ones) on the files the branch changed. Fix what they report in the lines the branch
-changed and commit (asking first, as in phase 4); list problems that were already
+changed and commit; list problems that were already
 there, without fixing them.
 
 Then tell the user which checks the project lacks, locally (a pre-commit hook, a
@@ -151,8 +156,8 @@ maintained and not past its end of life, and that it has no known vulnerabilitie
 using the project's audit tool if it has one (e.g. `npm audit`, `pip-audit`, OWASP
 Dependency-Check; make sure it covers the dev groups too), an image scanner for
 images (e.g. `trivy image`), or the registry, release pages and advisories
-otherwise. Report what you find; change a version only after the user's OK,
-committing as in phase 4.
+otherwise. Report what you find; change a version only after the user's OK, and
+commit it.
 
 If the branch changed the CI pipeline (e.g. `.github/workflows/`, `.gitlab-ci.yml`,
 `Jenkinsfile`, or the scripts it calls), check the changes for security, with the
@@ -166,17 +171,19 @@ deploy jobs limited to protected branches or environments. Report and fix as abo
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it the feature file and the branch diff; it may read the rest of the
 code for context. Ask it to check that the code does what the file says and follows
-its decisions, that every "Verify" item has its test (unless the file says code only), that the
-new code is commented as phase 4 says, that nothing beyond the file was added, and to report bugs and security problems in the
-changed code and CI pipeline (unvalidated input, injection, secrets in the code,
+its decisions, that every "Verify" item has its test (unless the file says code
+only), that the new code is commented as phase 4 says, that nothing beyond the file
+was added, and to report bugs and security problems in the changed code and CI
+pipeline (unvalidated input, injection, secrets in the code,
 missing permission checks, sensitive data in logs or errors, the CI problems above),
 each with file, line and why.
 Without subagents, review it yourself from those sources only, and say so.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
-as in phases 1 and 2 and add it under "Decisions" too. Add the fixes under "Review" in the feature file, wait for
-approval, then implement them all together as in phase 4, in one commit. At most two review rounds. The second one reviews only the fixes: give the
-agent the first round's findings and the diff of the fix commits (`git diff
+as in phases 1 and 2 and add it under "Decisions" too. Add the fixes under "Review"
+in the feature file, wait for approval, then implement them all together as in phase
+4, in one commit. At most two review rounds. The second one reviews only the fixes:
+give the agent the first round's findings and the diff of the fix commits (`git diff
 <last commit before the fixes>..HEAD`), and ask it to check that each finding is
 closed and that the fixes broke nothing. Then report what is left.
 
@@ -190,8 +197,7 @@ them (e.g. a new command or option, a configuration or environment variable, a
 changed API, a new setup step). Follow the structure, format and language you find,
 and describe how the project works now, not its history: the feature file keeps the
 why. If the project has no documentation, or the feature changes nothing in it, say
-so in one line and skip this phase. Follow "Security in shared texts". Commit on the
-feature branch, asking first as in phase 4.
+so in one line and skip this phase. Commit on the feature branch.
 
 ### 7. Merge request summary
 
@@ -202,12 +208,9 @@ is ready to merge. Write it only then, or when they ask for it.
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 and the branch's commits, not from memory: title, what and why, decisions, what
-changed, how to test it, the dependencies added or updated (the
-project's, development and CI ones) and what their check found, the CI pipeline
-changes and what their check found, what the review found and fixed, what is left open, the documentation
-updated, and any phase or TDD that was skipped. Follow "Security in shared texts":
-before giving the summary, check it for open security problems and pending security
-actions, take them out and list them in chat, apart from the summary.
+changed, how to test it, the dependencies added or updated and the CI pipeline
+changes with what their checks found, what the review found and fixed, what is left
+open, the documentation updated, and any phase or TDD that was skipped.
 
 ## Split features
 
@@ -219,8 +222,7 @@ branch holds the whole request:
    "Parts" in place of "Changes" and "Verify": the parts in the order to build them,
    each with its short name and one line on what it does. Each part must work and be
    reviewable on its own. Wait for approval. Then, starting as phase 4 says, create
-   the parent branch `feature/<short-name>` and commit the parent file on it (asking
-   first, as in phase 4).
+   the parent branch `feature/<short-name>` and commit the parent file on it.
 2. Each part, in order, goes through phases 1 to 6, with these differences. In
    phases 1 and 2 ask only what the parent file doesn't already answer. Its feature
    file is `feature/<short-name>--<part>.md` and its branch is
@@ -233,7 +235,7 @@ branch holds the whole request:
    clean, stop and tell the user. Then offer to delete the merged part branch.
 4. If a part shows the plan is wrong (a later part must change, a part is missing or
    no longer needed), update the parent file's "Parts", wait for approval and commit
-   it on the parent branch, asking first.
+   it on the parent branch.
 5. After the last part, phase 7 is done once, for the parent branch, the one that
    gets merged into the default branch: build the summary from the parent file,
    every part's feature file and all the parent branch's commits.
@@ -248,9 +250,7 @@ history, say which part comes next and start it from phase 1.
 A question during a phase: answer it, then carry on with that phase. Between phase 6
 and the merge request summary, and after it, answer questions normally. A change to
 the same feature: update the feature file and wait for approval as in phase 3,
-implement it as in phase 4 (with the user's OK before the commit) and, if the docs
-were already written, update them as in phase 6. Don't write the merge request
-summary after each change: wait until the user says the branch is ready to merge, as
-phase 7 says. Only if it was already written, give it again updated once the change
-is done. A new feature: start again from phase 1; the next part of a split feature:
-see "Split features".
+implement it as in phase 4 and, if the docs were already written, update them as in
+phase 6. The merge request summary still waits as phase 7 says; if it was already
+written, give it again updated once the change is done. A new feature: start again
+from phase 1; the next part of a split feature: see "Split features".

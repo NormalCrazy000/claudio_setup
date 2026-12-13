@@ -14,9 +14,9 @@ decides when and how to make them, by hand or with forge.
 ## Steps
 
 Seven steps, in order. At the start, say which stack and which CI you found, find out
-whether the repository is public (e.g. `gh repo view`, `glab repo view`), list the seven steps
-in one line and ask if the user wants to skip any or limit the audit to part of the
-repository (not needed if the request already says so).
+whether the repository is public (e.g. `gh repo view`, `glab repo view`), list the
+seven steps in one line and ask if the user wants to skip any or limit the audit to
+part of the repository (not needed if the request already says so).
 
 Tools: use the ones the project or the machine already has. If one a step needs is
 missing, name it and ask whether to install it, run it another way (e.g. a container)
@@ -59,7 +59,7 @@ maintained. Say in the report which group each finding belongs to.
 Read the pipeline's configuration (e.g. `.github/workflows/`, `.gitlab-ci.yml`,
 `Jenkinsfile`, `azure-pipelines.yml`, `.circleci/`, `bitbucket-pipelines.yml`, and
 the scripts it calls), with the CI's security linter if there is one (e.g. `zizmor`
-for GitHub Actions), asking first as above. Look for: secrets printed in logs,
+for GitHub Actions). Look for: secrets printed in logs,
 written to artifacts or caches, or available to code from forks or untrusted pull
 requests (e.g. `pull_request_target` that checks out the pull request's code);
 untrusted input (branch names, titles, commit messages, issue text) put straight
@@ -75,8 +75,8 @@ can read them, otherwise list them under "Not checked".
 ### 4. Static analysis
 
 Run the security analysis the project already has; if it has none, use a SAST tool
-for the stack (e.g. Semgrep, CodeQL, Bandit, SpotBugs with Find Security Bugs), asking
-first as above. Keep only the findings about security.
+for the stack (e.g. Semgrep, CodeQL, Bandit, SpotBugs with Find Security Bugs). Keep
+only the findings about security.
 
 ### 5. Code review
 
@@ -90,17 +90,16 @@ line and why.
 
 ### 6. Checks in place
 
-Find out which automatic checks the project has, locally and in CI, so that what is
-missing can be added and every later change is checked, whoever makes it and however
-it is made. For each check, see whether it runs locally (a pre-commit hook, a script
-or task of the project, the build), in the CI pipeline, in both or nowhere:
+Find out which automatic checks the project has. For each, see whether it runs locally
+(a pre-commit hook, a script or task of the project, the build), in the CI pipeline,
+in both or nowhere:
 
 - formatter;
 - linter;
 - tests;
 - static security analysis;
 - secret scanning;
-- dependency audit, for the project's, the development and the CI dependencies;
+- dependency audit, for all three groups of step 2;
 - automatic dependency updates (e.g. Dependabot, Renovate), the CI ones included;
 - security linter for the CI pipeline (e.g. `zizmor` for GitHub Actions).
 
@@ -109,7 +108,7 @@ pipeline) counts as weak: say so. Each missing or weak check becomes a fix: name
 usual tool for the stack and where to add it (the pre-commit hook or project script
 locally, a job in the pipeline in CI). Missing security checks (static analysis,
 secrets, dependencies, pipeline) are medium, missing quality checks (formatter,
-linter, tests) are low. Only check and suggest: don't install or add anything.
+linter, tests) are low.
 
 ### 7. Report
 
@@ -150,8 +149,9 @@ Number the fixes from 1, most severe first. Each one must stand on its own: the 
 will copy one ("fix 3 of security-audit/<date>.md", or the text itself) into a new
 session, for forge or for the model directly, so it must say everything
 needed to make it without reading the rest of the report or the other fixes: repeat
-what is shared, never write "as in fix 2". Leave out "Checks in place" if step 6 was skipped, and "First, by you" if no secret
-is exposed: revoking a secret happens outside the code, so only the user can do it.
+what is shared, never write "as in fix 2". Leave out "Checks in place" if step 6 was
+skipped, and "First, by you" if no secret is exposed: revoking a secret happens
+outside the code, so only the user can do it.
 
 If the repository is public, add after the summary: exposed secrets must be
 considered already stolen and revoked at once; commit messages, feature files and
@@ -163,7 +163,6 @@ Don't commit the report: while the problems are open it maps them for anyone who
 read the repository. Say so, and suggest adding `security-audit/` to `.gitignore`.
 
 End in chat with the summary and the report's path, and say that each fix can be
-done on its own, one per session, by giving its number and the report's path to
-forge or to the model. If checks are missing, locally or in CI, say that
-this audit covers only today and that the fixes for those checks are what keeps the
-project checked afterwards.
+done on its own, one per session, as above. If checks are missing, locally or in CI,
+say that this audit covers only today and that the fixes for those checks are what
+keep every later change checked, whoever makes it.

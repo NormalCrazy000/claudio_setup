@@ -8,8 +8,8 @@ static analysis, a check of the versions of new dependencies, the project's, the
 local development ones and the CI pipeline's, a security check of CI pipeline
 changes, then a review with a clean context against the feature file, security
 included), the
-feature documented in `docs/` (existing pages updated, new ones linked from the
-`docs/README.md` index, so the folder grows into a guide to the whole project), and a
+project's existing documentation updated (only what the feature made false or users
+need to know; no new docs folder), and a
 merge request text to paste. The Copilot version is simpler, for weaker models: the same
 questions, then a short plan to approve and the complete code in one answer. Both
 include the same short coding rules, adapted from the Karpathy guidelines, for every

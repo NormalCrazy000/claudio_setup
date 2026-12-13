@@ -12,7 +12,7 @@ touching the others.
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`feature-flow/`](feature-flow/) | Plugin `feature-flow`: one skill to design and build a feature together (architecture and detail questions, approved feature file, TDD on a branch in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and clean-context review, docs in `docs/` that grow into a project guide, MR text), as a Claude Code skill (`feature-agent`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin); and `security-audit`, a security audit of the whole repository, CI pipeline and dev and CI dependencies included, with a local report by severity and a list of fixes. Setup in its README | in use |
+| [`feature-flow/`](feature-flow/) | Plugin `feature-flow`: one skill to design and build a feature together (architecture and detail questions, approved feature file, TDD on a branch in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and clean-context review, existing docs updated, MR text), as a Claude Code skill (`feature-agent`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin); and `security-audit`, a security audit of the whole repository, CI pipeline and dev and CI dependencies included, with a local report by severity and a list of fixes. Setup in its README | in use |
 
 ## Adding a new experiment
 

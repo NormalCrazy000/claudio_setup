@@ -1,7 +1,7 @@
 ---
 name: feature-agent
 description: >-
-  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the feature documented in docs/ as part of a guide to the whole project, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the code written with comments, the project's existing documentation updated, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # feature-agent
@@ -103,6 +103,16 @@ tests. If the user asks, skip TDD: code and tests together, or code only (then c
 it as "Verify" says); record the choice under "Decisions". Make one commit for the
 whole feature, in the project's commit style.
 
+Comment the code you write, tests included. Give every new class, function and
+module a doc comment in the project's format (e.g. Javadoc, docstrings, JSDoc): what
+it does, its parameters, what it returns and the errors it raises. Inside the code,
+add a short comment wherever the why isn't obvious from the code itself: a business
+rule, a workaround, a limit, a choice taken from the feature file's "Decisions". Don't
+repeat line by line what the code already says. Write the comments in the language
+of the project's existing comments (English if there are none), and follow
+"Security in shared texts": comments are read by others too. When you change
+existing code, update the comments your change made false.
+
 If the plan changes (the feature turns out wrong, bigger than planned, or needs a
 decision the file doesn't cover), stop and go back to phase 3: ask what is needed as
 in phases 1 and 2, update the feature file and wait for approval; if the feature has
@@ -146,8 +156,8 @@ deploy jobs limited to protected branches or environments. Report and fix as abo
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it the feature file and the branch diff; it may read the rest of the
 code for context. Ask it to check that the code does what the file says and follows
-its decisions, that every "Verify" item has its test (unless the file says code only), that
-nothing beyond the file was added, and to report bugs and security problems in the
+its decisions, that every "Verify" item has its test (unless the file says code only), that the
+new code is commented as phase 4 says, that nothing beyond the file was added, and to report bugs and security problems in the
 changed code and CI pipeline (unvalidated input, injection, secrets in the code,
 missing permission checks, sensitive data in logs or errors, the CI problems above),
 each with file, line and why.
@@ -162,17 +172,16 @@ closed and that the fixes broke nothing. Then report what is left.
 
 ### 6. Documentation
 
-Document the feature in `docs/` at the git root, so that over time the folder becomes
-a guide to the whole project. Describe how the project works now, not its history:
-the feature file keeps the why. Read `docs/` first and follow its structure, format
-and language (e.g. a site generator's navigation). If a page already covers the part
-of the project the feature touches, update it; add a new page only for a new part.
-Each page says what that part does, how it is used, where its code lives and how it
-connects to the other parts, with links to the related pages, and from them back to
-it where useful. Keep `docs/README.md` as the index, one line per page grouped by
-area (create it if missing), and fix what the feature made false in other pages. If
-the feature changes nothing a reader of the docs needs to know, say so and skip this
-phase. Follow "Security in shared texts". Commit on the feature branch, asking first as in phase 4.
+Update the documentation the project already has (e.g. `README.md`, `docs/`, a
+documentation site, other Markdown files): never create a new docs folder or a guide
+to the whole project. Change only what the feature made false, and add only what
+someone using, installing or configuring the project needs and the code doesn't tell
+them (e.g. a new command or option, a configuration or environment variable, a
+changed API, a new setup step). Follow the structure, format and language you find,
+and describe how the project works now, not its history: the feature file keeps the
+why. If the project has no documentation, or the feature changes nothing in it, say
+so in one line and skip this phase. Follow "Security in shared texts". Commit on the
+feature branch, asking first as in phase 4.
 
 ### 7. Merge request summary
 
@@ -180,8 +189,8 @@ Write in chat a short Markdown summary, ready to paste, built from the feature f
 and the branch's commits, not from memory: title, what and why, decisions, out of
 scope, what changed, how to test it, the dependencies added or updated (the
 project's, development and CI ones) and what their check found, the CI pipeline
-changes and what their check found, what the review found and fixed, what is left open, the docs pages added
-or updated, and any phase or TDD that was skipped. Follow "Security in shared texts":
+changes and what their check found, what the review found and fixed, what is left open, the documentation
+updated, and any phase or TDD that was skipped. Follow "Security in shared texts":
 before giving the summary, check it for open security problems and pending security
 actions, take them out and list them in chat, apart from the summary.
 

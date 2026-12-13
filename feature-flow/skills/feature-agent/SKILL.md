@@ -194,8 +194,8 @@ feature branch, asking first as in phase 4.
 ### 7. Merge request summary
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
-and the branch's commits, not from memory: title, what and why, decisions, out of
-scope, what changed, how to test it, the dependencies added or updated (the
+and the branch's commits, not from memory: title, what and why, decisions, what
+changed, how to test it, the dependencies added or updated (the
 project's, development and CI ones) and what their check found, the CI pipeline
 changes and what their check found, what the review found and fixed, what is left open, the documentation
 updated, and any phase or TDD that was skipped. Follow "Security in shared texts":

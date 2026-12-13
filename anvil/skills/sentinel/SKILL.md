@@ -1,15 +1,15 @@
 ---
-name: security-audit
+name: sentinel
 description: >-
-  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency (the project's, the local development ones and those of the CI pipeline) checked for known vulnerabilities and outdated versions, the CI pipeline's security, static security analysis, a review of the sensitive parts of the code, which checks run locally and in CI and which are missing, and a local report with the findings by severity and a list of fixes to make, by hand or with feature-agent (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
+  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency (the project's, the local development ones and those of the CI pipeline) checked for known vulnerabilities and outdated versions, the CI pipeline's security, static security analysis, a review of the sensitive parts of the code, which checks run locally and in CI and which are missing, and a local report with the findings by severity and a list of fixes to make, by hand or with forge (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
 ---
 
-# security-audit
+# sentinel
 
 Audit the whole repository at the git root as it is now, including what was written
-without feature-agent. Only look and report: don't change code, dependencies or
+without forge. Only look and report: don't change code, dependencies or
 configuration, and don't commit. The report ends with a list of fixes; the user
-decides when and how to make them, by hand or with feature-agent.
+decides when and how to make them, by hand or with forge.
 
 ## Steps
 
@@ -148,7 +148,7 @@ git root:
 
 Number the fixes from 1, most severe first. Each one must stand on its own: the user
 will copy one ("fix 3 of security-audit/<date>.md", or the text itself) into a new
-session, for feature-agent or for the model directly, so it must say everything
+session, for forge or for the model directly, so it must say everything
 needed to make it without reading the rest of the report or the other fixes: repeat
 what is shared, never write "as in fix 2". Leave out "Checks in place" if step 6 was skipped, and "First, by you" if no secret
 is exposed: revoking a secret happens outside the code, so only the user can do it.
@@ -164,6 +164,6 @@ read the repository. Say so, and suggest adding `security-audit/` to `.gitignore
 
 End in chat with the summary and the report's path, and say that each fix can be
 done on its own, one per session, by giving its number and the report's path to
-feature-agent or to the model. If checks are missing, locally or in CI, say that
+forge or to the model. If checks are missing, locally or in CI, say that
 this audit covers only today and that the fixes for those checks are what keeps the
 project checked afterwards.

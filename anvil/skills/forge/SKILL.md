@@ -1,10 +1,10 @@
 ---
-name: feature-agent
+name: forge
 description: >-
   Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the code written with comments, the project's existing documentation updated, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
-# feature-agent
+# forge
 
 ## Coding rules
 

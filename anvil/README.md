@@ -1,4 +1,4 @@
-# feature-flow
+# anvil
 
 A skill to design and build a feature together. The agent version has seven phases:
 architecture questions, detail questions (one at a time, with a recommendation), a
@@ -15,20 +15,20 @@ questions, then a short plan to approve and the complete code in one answer. Bot
 include the same short coding rules, adapted from the Karpathy guidelines, for every
 phase.
 
-The plugin also has `security-audit`, for what was built without the flow: it audits
+The plugin also has `sentinel`, for what was built without the flow: it audits
 the whole repository (secrets in the files and in the git history, every dependency
 of the project, of local development and of the CI pipeline, the CI pipeline's
 security, static security analysis, a review of the sensitive code, the automatic checks
 missing locally and in CI) and writes a report in
 `security-audit/<date>.md`, kept out of git, with the findings by severity and a list
 of fixes, most severe first, each ready to make by hand or to give to
-`feature-agent`. It changes nothing, and it has no Copilot version.
+`forge`. It changes nothing, and it has no Copilot version.
 
 Two versions of the same flow:
 
 | Version | For | Who runs commands |
 |---|---|---|
-| [`feature-agent`](skills/feature-agent/SKILL.md) | Claude Code (skill in the plugin) | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
+| [`forge`](skills/forge/SKILL.md) | Claude Code (skill in the plugin) | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
 | [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md) | Microsoft 365 Copilot Chat (agent instructions, not in the plugin) | the user: the agent gives each changed file whole or the exact block to replace |
 
 ## Install on Claude Code
@@ -36,12 +36,12 @@ Two versions of the same flow:
 From a local clone of this repo:
 
 ```
-/plugin marketplace add ./feature-flow
-/plugin install feature-flow@feature-flow
+/plugin marketplace add ./anvil
+/plugin install anvil@anvil
 ```
 
-Say e.g. "facciamo una feature", or call `/feature-flow:feature-agent`. For an audit,
-say e.g. "audit di sicurezza", or call `/feature-flow:security-audit`.
+Say e.g. "facciamo una feature", or call `/anvil:forge`. For an audit,
+say e.g. "audit di sicurezza", or call `/anvil:sentinel`.
 
 ## Install on Microsoft 365 Copilot Chat
 

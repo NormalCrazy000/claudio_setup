@@ -1,12 +1,12 @@
-# feature-flow
+# anvil
 
 One flow in two versions, plus a skill to audit a whole repository:
 
-- `skills/feature-agent/SKILL.md`: Claude Code skill (runs commands, writes files,
+- `skills/forge/SKILL.md`: Claude Code skill (runs commands, writes files,
   uses a subagent for the review).
-- `skills/security-audit/SKILL.md`: Claude Code skill that audits the whole
+- `skills/sentinel/SKILL.md`: Claude Code skill that audits the whole
   repository, past changes included, and writes a local report with a list of
-  fixes, for the user to make by hand or with feature-agent; it changes no code. It
+  fixes, for the user to make by hand or with forge; it changes no code. It
   has no Copilot version, and the rules below about the two versions don't apply
   to it.
 - `copilot/INSTRUCTIONS.md`: Microsoft 365 Copilot Chat agent, not a skill and not

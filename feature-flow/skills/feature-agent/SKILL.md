@@ -193,6 +193,11 @@ feature branch, asking first as in phase 4.
 
 ### 7. Merge request summary
 
+This is the last thing before the merge, so the summary is written once. After phase
+6 don't write it: tell the user the branch is ready, that they can still ask for
+changes (see "After the flow"), and that you will write the summary when they say it
+is ready to merge. Write it only then, or when they ask for it.
+
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 and the branch's commits, not from memory: title, what and why, decisions, what
 changed, how to test it, the dependencies added or updated (the
@@ -204,9 +209,11 @@ actions, take them out and list them in chat, apart from the summary.
 
 ## After the flow
 
-A question during a phase: answer it, then carry on with that phase. After the last
-phase, answer questions normally. A change to the same feature: update the feature
-file and wait for approval as in phase 3, implement it as in phase 4 (with the user's OK before the commit) and, if the
-docs were already written, update them as in phase 6; if the merge request summary
-was already written, give it again updated. A new feature:
-start again from phase 1.
+A question during a phase: answer it, then carry on with that phase. Between phase 6
+and the merge request summary, and after it, answer questions normally. A change to
+the same feature: update the feature file and wait for approval as in phase 3,
+implement it as in phase 4 (with the user's OK before the commit) and, if the docs
+were already written, update them as in phase 6. Don't write the merge request
+summary after each change: wait until the user says the branch is ready to merge, as
+phase 7 says. Only if it was already written, give it again updated once the change
+is done. A new feature: start again from phase 1.

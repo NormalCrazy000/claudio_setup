@@ -1,7 +1,7 @@
 ---
 name: security-audit
 description: >-
-  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency checked for known vulnerabilities and outdated versions, static security analysis, a review of the sensitive parts of the code, and a local report with the findings by severity and a list of fixes to make, by hand or with feature-agent (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
+  Use when the user wants a security audit of a whole repository, not of one change: secrets in the files and in the whole git history, every dependency (the project's, the local development ones and those of the CI pipeline) checked for known vulnerabilities and outdated versions, the CI pipeline's security, static security analysis, a review of the sensitive parts of the code, and a local report with the findings by severity and a list of fixes to make, by hand or with feature-agent (e.g. "audit di sicurezza", "controlla la sicurezza del progetto", "security audit").
 ---
 
 # security-audit
@@ -13,8 +13,8 @@ decides when and how to make them, by hand or with feature-agent.
 
 ## Steps
 
-Five steps, in order. At the start, say which stack you found, find out whether the
-repository is public (e.g. `gh repo view`, `glab repo view`), list the five steps
+Six steps, in order. At the start, say which stack and which CI you found, find out
+whether the repository is public (e.g. `gh repo view`, `glab repo view`), list the six steps
 in one line and ask if the user wants to skip any or limit the audit to part of the
 repository (not needed if the request already says so).
 
@@ -35,19 +35,50 @@ it must be revoked and replaced, removing it from the code is not enough.
 
 ### 2. Dependencies
 
-Check every dependency, transitive ones included, with the stack's audit tool (e.g.
-`npm audit`, `pip-audit`, `cargo audit`, OWASP Dependency-Check): known
-vulnerabilities, with their identifier and the first fixed version. Note also the
-direct dependencies that are far behind their latest stable version or no longer
-maintained.
+Check every dependency, transitive ones included, in three groups:
 
-### 3. Static analysis
+- the project's: what it ships or runs in production;
+- local development: dev dependency groups, build and test tools, linters and
+  formatters, pre-commit hooks, devcontainer and local compose images, runtime and
+  toolchain versions pinned in the repository (e.g. `.nvmrc`, `.tool-versions`,
+  `rust-toolchain.toml`, the build tool's wrapper);
+- the CI pipeline's: actions, orbs and included templates, the images jobs run in,
+  tools the pipeline downloads or installs, runtime versions it sets up.
+
+For each, look for known vulnerabilities, with their identifier and the first fixed
+version, using the stack's audit tool (e.g. `npm audit`, `pip-audit`, `cargo
+audit`, OWASP Dependency-Check; make sure it covers the dev groups too, and audit
+each requirements or lock file), an image scanner for images (e.g. `trivy image`,
+`grype`) and the advisories and release pages for actions and tools. Note also the
+direct dependencies of all three groups that are far behind their latest stable
+version, are past their end of life (runtimes and images included) or are no longer
+maintained. Say in the report which group each finding belongs to.
+
+### 3. CI pipeline
+
+Read the pipeline's configuration (e.g. `.github/workflows/`, `.gitlab-ci.yml`,
+`Jenkinsfile`, `azure-pipelines.yml`, `.circleci/`, `bitbucket-pipelines.yml`, and
+the scripts it calls), with the CI's security linter if there is one (e.g. `zizmor`
+for GitHub Actions), asking first as above. Look for: secrets printed in logs,
+written to artifacts or caches, or available to code from forks or untrusted pull
+requests (e.g. `pull_request_target` that checks out the pull request's code);
+untrusted input (branch names, titles, commit messages, issue text) put straight
+into shell commands; tokens with more permissions than the job needs; third-party
+actions, templates and images not pinned to a commit or digest; tools downloaded
+and run without checking them (e.g. `curl | sh`); self-hosted runners usable by
+outside contributors; deploy jobs that any branch can run, without a protected
+branch or environment; long-lived cloud keys where short-lived credentials (OIDC)
+would do. If the CI's settings live outside the repository (protected branches,
+environments, who can run the pipeline), check them only if a CLI already signed in
+can read them, otherwise list them under "Not checked".
+
+### 4. Static analysis
 
 Run the security analysis the project already has; if it has none, use a SAST tool
 for the stack (e.g. Semgrep, CodeQL, Bandit, SpotBugs with Find Security Bugs), asking
 first as above. Keep only the findings about security.
 
-### 4. Code review
+### 5. Code review
 
 Read the parts where security matters: authentication and sessions, permission
 checks, every input from outside (HTTP, files, CLI, messages, environment), queries
@@ -57,7 +88,7 @@ TLS, default credentials). On a large repository, split it by area among agents 
 a clean context (subagents, if available), each asked to report problems with file,
 line and why.
 
-### 5. Report
+### 6. Report
 
 Check each finding yourself and drop the wrong ones and the duplicates. Then turn
 them into fixes: one per finding, except findings with the same fix, which become

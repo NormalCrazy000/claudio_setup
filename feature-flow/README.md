@@ -4,8 +4,10 @@ A skill to design and build a feature together. The agent version has seven phas
 architecture questions, detail questions (one at a time, with a recommendation), a
 feature file saved in `feature/<name>.md` to approve, TDD on the branch
 `feature/<name>` (the whole feature in one go, no steps), a review (formatter, lint,
-static analysis, a check of the versions of new dependencies, then a review with a
-clean context against the feature file, security included), the
+static analysis, a check of the versions of new dependencies, the project's, the
+local development ones and the CI pipeline's, a security check of CI pipeline
+changes, then a review with a clean context against the feature file, security
+included), the
 feature documented in `docs/` (existing pages updated, new ones linked from the
 `docs/README.md` index, so the folder grows into a guide to the whole project), and a
 merge request text to paste. The Copilot version is simpler, for weaker models: the same
@@ -14,8 +16,9 @@ include the same short coding rules, adapted from the Karpathy guidelines, for e
 phase.
 
 The plugin also has `security-audit`, for what was built without the flow: it audits
-the whole repository (secrets in the files and in the git history, every dependency,
-static security analysis, a review of the sensitive code) and writes a report in
+the whole repository (secrets in the files and in the git history, every dependency
+of the project, of local development and of the CI pipeline, the CI pipeline's
+security, static security analysis, a review of the sensitive code) and writes a report in
 `security-audit/<date>.md`, kept out of git, with the findings by severity and a list
 of fixes, most severe first, each ready to make by hand or to give to
 `feature-agent`. It changes nothing, and it has no Copilot version.

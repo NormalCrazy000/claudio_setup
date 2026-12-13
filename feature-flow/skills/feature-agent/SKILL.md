@@ -1,7 +1,7 @@
 ---
 name: feature-agent
 description: >-
-  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static, security and dependency checks and a clean-context review, the feature documented in docs/ as part of a guide to the whole project, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user wants to design and build a new feature together, with Claude running commands and writing files: architecture questions, detail questions, a feature file to approve, TDD on its own branch, all in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the feature documented in docs/ as part of a guide to the whole project, and a merge request summary (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # feature-agent
@@ -121,20 +121,36 @@ there, without fixing them. If the project lacks a formatter, a linter or static
 analysis, tell the user which ones are missing and name the usual tool for the stack,
 so they can add it later.
 
-If the branch added dependencies or changed their versions, check each one: that the
-version is the latest stable one the project can use, that it is maintained, and that
-it has no known vulnerabilities, using the project's audit tool if it has one (e.g.
-`npm audit`, `pip-audit`, OWASP Dependency-Check) or the package's registry and
-advisories otherwise. Report what you find; change a version only after the user's OK,
+If the branch added dependencies or changed their versions, check each one, whether
+it is the project's, a local development one (dev dependency groups, build and test
+tools, linters, pre-commit hooks, devcontainer and local compose images, runtime
+versions pinned in the repository, e.g. `.nvmrc`, `.tool-versions`) or the CI
+pipeline's (actions, orbs and templates, the images jobs run in, tools the pipeline
+installs): that the version is the latest stable one the project can use, that it is
+maintained and not past its end of life, and that it has no known vulnerabilities,
+using the project's audit tool if it has one (e.g. `npm audit`, `pip-audit`, OWASP
+Dependency-Check; make sure it covers the dev groups too), an image scanner for
+images (e.g. `trivy image`), or the registry, release pages and advisories
+otherwise. Report what you find; change a version only after the user's OK,
 committing as in phase 4.
+
+If the branch changed the CI pipeline (e.g. `.github/workflows/`, `.gitlab-ci.yml`,
+`Jenkinsfile`, or the scripts it calls), check the changes for security, with the
+CI's security linter if the project has one (e.g. `zizmor`): no secrets printed in
+logs or available to code from forks or untrusted pull requests, no untrusted input
+(branch names, titles, commit messages) put straight into shell commands, tokens with
+only the permissions the job needs, third-party actions and images pinned to a commit
+or digest, no tools downloaded and run without checking them (e.g. `curl | sh`),
+deploy jobs limited to protected branches or environments. Report and fix as above.
 
 Then have the code reviewed by an agent with a clean context (a subagent, if
 available). Give it the feature file and the branch diff; it may read the rest of the
 code for context. Ask it to check that the code does what the file says and follows
 its decisions, that every "Verify" item has its test (unless the file says code only), that
 nothing beyond the file was added, and to report bugs and security problems in the
-changed code (unvalidated input, injection, secrets in the code, missing permission
-checks, sensitive data in logs or errors), each with file, line and why.
+changed code and CI pipeline (unvalidated input, injection, secrets in the code,
+missing permission checks, sensitive data in logs or errors, the CI problems above),
+each with file, line and why.
 Without subagents, review it yourself from those sources only, and say so.
 
 Check each finding yourself and drop the wrong ones. If a fix needs a decision, ask
@@ -162,8 +178,9 @@ phase. Follow "Security in shared texts". Commit on the feature branch, asking f
 
 Write in chat a short Markdown summary, ready to paste, built from the feature file
 and the branch's commits, not from memory: title, what and why, decisions, out of
-scope, what changed, how to test it, the dependencies added or updated and what their
-check found, what the review found and fixed, what is left open, the docs pages added
+scope, what changed, how to test it, the dependencies added or updated (the
+project's, development and CI ones) and what their check found, the CI pipeline
+changes and what their check found, what the review found and fixed, what is left open, the docs pages added
 or updated, and any phase or TDD that was skipped. Follow "Security in shared texts":
 before giving the summary, check it for open security problems and pending security
 actions, take them out and list them in chat, apart from the summary.

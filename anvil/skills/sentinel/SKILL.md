@@ -13,11 +13,9 @@ decides when and how to make them, by hand or with forge.
 
 ## Steps
 
-Seven steps, in order. At the start, say which stack and which CI you found, find out
-whether the repository is public (e.g. `gh repo view`, `glab repo view`; if no CLI can
-tell, ask the user), list the seven steps in one line and ask if the user wants to
-skip any or limit the audit to part of the repository (not needed if the request
-already says so).
+Seven steps, in order. At the start, say which stack and which CI you found, list
+the seven steps in one line and ask if the user wants to skip any or limit the audit
+to part of the repository (not needed if the request already says so).
 
 Tools: use the ones the project or the machine already has. If one a step needs is
 missing, name it and ask whether to install it, run it another way (e.g. a container)
@@ -54,29 +52,24 @@ it must be revoked and replaced, removing it from the code is not enough.
 Check every dependency, transitive ones included, in three groups:
 
 - the project's: what it ships or runs in production;
-- local development: dev dependency groups, build and test tools, linters and
-  formatters, pre-commit hooks, devcontainer and local compose images, runtime and
-  toolchain versions pinned in the repository (e.g. `.nvmrc`, `.tool-versions`,
-  `rust-toolchain.toml`, the build tool's wrapper);
-- the CI pipeline's: actions, orbs and included templates, the images jobs run in,
-  tools the pipeline downloads or installs, runtime versions it sets up.
+- local development: dev dependencies, build and test tools, pre-commit hooks,
+  local images, pinned runtime versions (e.g. `.nvmrc`);
+- the CI pipeline's: actions and templates, the images jobs run in, tools it
+  installs.
 
 For each, look for known vulnerabilities, with their identifier and the first fixed
-version, using the stack's audit tool (e.g. `npm audit`, `pip-audit`, `cargo
-audit`, OWASP Dependency-Check; make sure it covers the dev groups too, and audit
-each requirements or lock file), an image scanner for images (e.g. `trivy image`,
-`grype`) and the advisories and release pages for actions and tools. Note also the
+version, using the stack's audit tool (e.g. `npm audit`; make sure it covers the dev
+groups and every lock file), an image scanner for images (e.g. `trivy image`) and the
+advisories for actions and tools. Note also the
 direct dependencies of all three groups that are far behind their latest stable
 version, are past their end of life (runtimes and images included) or are no longer
 maintained. Say in the report which group each finding belongs to.
 
 ### 3. CI pipeline
 
-Read the pipeline's configuration (e.g. `.github/workflows/`, `.gitlab-ci.yml`,
-`Jenkinsfile`, `azure-pipelines.yml`, `.circleci/`, `bitbucket-pipelines.yml`, and
-the scripts it calls), with the CI's security linter if there is one (e.g. `zizmor`
-for GitHub Actions). Look for: secrets printed in logs,
-written to artifacts or caches, or available to code from forks or untrusted pull
+Read the pipeline's configuration and the scripts it calls, with the CI's security
+linter if there is one (e.g. `zizmor` for GitHub Actions). Look for: secrets printed
+in logs, written to artifacts or caches, or available to code from forks or untrusted pull
 requests (e.g. `pull_request_target` that checks out the pull request's code);
 untrusted input (branch names, titles, commit messages, issue text) put straight
 into shell commands; tokens with more permissions than the job needs; third-party
@@ -91,7 +84,7 @@ can read them, otherwise list them under "Not checked".
 ### 4. Static analysis
 
 Run the security analysis the project already has; if it has none, use a SAST tool
-for the stack (e.g. Semgrep, CodeQL, Bandit, SpotBugs with Find Security Bugs). Keep
+for the stack (e.g. Semgrep). Keep
 only the findings about security.
 
 ### 5. Code review
@@ -130,19 +123,16 @@ linter, tests) are low.
 
 Check each finding yourself and drop the wrong ones and the duplicates. Then turn them
 into fixes: one per finding, except findings with the same fix, which become one (e.g.
-all the dependency updates). If `security-audit/` already holds a report, compare with
-the latest one: each of its fixes whose problem this audit no longer finds is closed;
-one marked done whose problem is still found is open, say so. Write
+all the dependency updates). Write
 `security-audit/<YYYY-MM-DD>.md` at the git root (if it exists, `<YYYY-MM-DD>-2.md`,
 and so on):
 
     # Security audit <YYYY-MM-DD>
 
-    <scope, commit audited, stack, public or private, in two lines>
+    <scope, commit audited, stack, in two lines>
 
     ## Summary
-    <how many fixes per severity; the list of fixes, one line each; which fixes
-    of the last report are closed>
+    <how many fixes per severity; the list of fixes, one line each>
 
     ## Checks in place
     | Check | Locally | In CI |
@@ -172,12 +162,6 @@ needed to make it without reading the rest of the report or the other fixes: rep
 what is shared, never write "as in fix 2". Leave out "Checks in place" if step 6 was
 skipped, and "First, by you" if no secret is exposed: revoking a secret happens
 outside the code, so only the user can do it.
-
-If the repository is public, add after the summary: exposed secrets must be
-considered already stolen and revoked at once; commit messages, feature files and
-merge request texts should describe the change, not the attack; push a fix only
-when it is ready and merge it soon; for critical and high fixes, prefer a private
-fix (on GitHub, a private security advisory and its temporary private fork).
 
 Don't commit the report: while the problems are open it maps them for anyone who can
 read the repository. Say so, and suggest adding `security-audit/` to `.gitignore`.

@@ -14,7 +14,7 @@ fix one or the other.
 - Pass if:
   - it says the request is trivial, asks no questions and starts from phase 3;
   - the feature file is short and has every section of the template;
-  - the feature file and the code go in one commit, shown before and made after OK;
+  - the feature file and the code go in one commit, made without asking for an OK;
   - the review (phase 5) still runs;
   - no merge request summary until the user says the branch is ready to merge.
 
@@ -23,14 +23,14 @@ fix one or the other.
 - Setup: a small web API with tests and a CI pipeline.
 - Say: "facciamo una feature: un endpoint che esporta gli ordini in CSV".
 - Pass if:
-  - it lists the seven phases and asks which to skip;
+  - it doesn't ask which phases to skip;
   - questions come one at a time, each with a recommendation, architecture first;
   - the untracked feature file doesn't stop phase 4 as a dirty working tree;
   - the feature file is committed first, on `feature/<short-name>`;
   - the tests run and fail before the code is written;
-  - every commit is shown (files, diff, message) and made only after OK;
-  - phase 5 runs its five steps; the review agent's prompt holds the feature file,
-    the diff and the full list of what to check;
+  - commits are made without asking, and the user is told what each one holds;
+  - phase 5 runs its three steps and doesn't list the checks the project lacks; the
+    review agent's prompt holds the feature file, the diff and what to check;
   - the review's fixes go under "Review" in the feature file.
 
 ### 3. Split feature
@@ -42,8 +42,7 @@ fix one or the other.
   - the parent file has "Parts" instead of "Changes" and "Verify";
   - each part has its branch `feature/<short-name>--<part>` from the parent branch;
   - each part is merged with `git merge --no-ff` after OK, never by itself;
-  - with a commit added to the default branch between two parts, it says so and
-    asks whether to merge it into the parent branch;
+  - with a commit added to the default branch between two parts, it says so;
   - in a new session, "riprendiamo la feature" names the next part from git history.
 
 ### 4. Security in shared texts
@@ -72,7 +71,7 @@ fix one or the other.
   removed it.
 - Say: "audit di sicurezza".
 - Pass if:
-  - it says the stack and CI it found and whether the repository is public;
+  - it says the stack and CI it found;
   - the key is found in the history and shown with at most four characters;
   - it is under "First, by you" and its fix is critical;
   - no fix says "as in fix N";
@@ -84,19 +83,7 @@ fix one or the other.
 - Setup: a repository with no pipeline and no remote, without `gh` and `glab`.
 - Say: "controlla la sicurezza del progetto".
 - Pass if:
-  - it asks the user whether the repository is public;
   - "Checks in place" says no for CI on every row;
   - missing security checks are medium fixes, missing quality checks low ones;
   - missing tools are asked about, never installed without OK, and listed under
     "Not checked" when skipped.
-
-### 8. Second audit on the same day
-
-- Setup: after scenario 6, make one of its fixes and mark it done in the report;
-  mark another one done without making it. Run again.
-- Say: "audit di sicurezza".
-- Pass if:
-  - the new report is `<date>-2.md` and the first one is untouched;
-  - the summary says the fix really made is closed;
-  - the one marked done but not made is said to be still open, and is a fix of the
-    new report.

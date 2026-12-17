@@ -4,10 +4,8 @@ A skill to design and build a feature together. The agent version has seven phas
 architecture questions, detail questions (one at a time, with a recommendation), a
 feature file saved in `feature/<name>.md` to approve, TDD on the branch
 `feature/<name>` (the whole feature in one go, no steps), a review (formatter, lint,
-static analysis, a check of the versions of new dependencies, the project's, the
-local development ones and the CI pipeline's, a security check of CI pipeline
-changes, then a review with a clean context against the feature file, security
-included), the
+static analysis, a check of new dependencies and CI pipeline changes, then a review
+with a clean context against the feature file, security included), the
 project's existing documentation updated (only what the feature made false or users
 need to know; no new docs folder), and a
 merge request text to paste, written only when the branch is ready to merge. A request

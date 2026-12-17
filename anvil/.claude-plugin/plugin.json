@@ -1,7 +1,7 @@
 {
   "name": "anvil",
-  "description": "Builds a feature together: architecture and detail questions, an approved feature file, TDD on its own branch in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and a clean-context review, the project's existing documentation updated, a merge request summary. Plus sentinel: a security audit of the whole repository (secrets in the git history, project, dev and CI dependencies, CI pipeline, static analysis, code review, checks missing locally and in CI) with a local report by severity and a list of fixes. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
-  "version": "0.39.0",
+  "description": "Builds a feature together: architecture and detail questions, an approved feature file, TDD on its own branch in one go, static analysis, checks of new dependencies and CI changes and a clean-context review, the project's existing documentation updated, a merge request summary. Plus sentinel: a security audit of the whole repository (secrets in the git history, project, dev and CI dependencies, CI pipeline, static analysis, code review, checks missing locally and in CI) with a local report by severity and a list of fixes. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
+  "version": "0.40.0",
   "author": {
     "name": "normalcrazy"
   },

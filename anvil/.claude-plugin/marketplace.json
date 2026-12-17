@@ -8,8 +8,8 @@
     {
       "name": "anvil",
       "source": "./",
-      "description": "Builds a feature together: an approved feature file, TDD on its own branch in one go, a clean-context review for bugs and improvements, a merge request summary. Plus plan: design questions and a plan file whose points each become a feature for forge. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
-      "version": "0.41.0"
+      "description": "Builds a feature together: TDD on its own branch in one go and a clean-context review for bugs and improvements. Plus plan: design questions and a plan file whose points each become a feature for forge; and merge-request: a merge request title and description from the changes not yet committed. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
+      "version": "0.42.0"
     }
   ]
 }

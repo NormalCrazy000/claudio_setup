@@ -1,17 +1,18 @@
 # anvil
 
-Two skills that work together. `plan` designs a request with the user:
+Three skills that work together. `plan` designs a request with the user:
 architecture questions, then detail questions (one at a time, with a
-recommendation), and writes `plan/<name>.md`, committed after approval, with a list
-of points in build order. Each point is a small feature that stands on its own, with
-its decisions, what is out of scope, what changes and how to verify it.
+recommendation), and writes `plan/<name>.md`, approved and left for you to commit, with the
+feature's decisions and what changes; only if it is too big, a list of points in
+build order, each a small feature that stands on its own.
 
 `forge` builds one feature, usually a point copied from the plan into a new session,
-in four phases: a feature file saved in `feature/<name>.md` to approve, TDD on the
-branch `feature/<name>` (the whole feature in one go), a review of the new code by a
-subagent with a clean context, looking for bugs and improvements to fix (the
-project's own checks are left to the project), and a merge request text to paste,
-written only when the branch is ready to merge.
+in two phases: TDD on the branch `feature/<name>` (the whole feature in one go), then
+a review of the new code by a subagent with a clean context, looking for bugs and
+improvements to fix (the project's own checks are left to the project).
+
+`merge-request` reads the changes not yet committed and writes a title and
+description to paste in the merge request.
 
 The Copilot version is simpler, for weaker models: the questions of `plan`
 for one feature, then a short plan to approve and the complete code in one answer. Both
@@ -22,7 +23,7 @@ Two versions of the same flow:
 
 | Version | For | Who runs commands |
 |---|---|---|
-| [`forge`](skills/forge/SKILL.md) | Claude Code (skill in the plugin) | Claude: writes files, runs tests and checks, commits, reviews with a subagent |
+| [`forge`](skills/forge/SKILL.md) | Claude Code (skill in the plugin) | Claude: creates the branch, writes files, runs tests, reviews with a subagent; you commit |
 | [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md) | Microsoft 365 Copilot Chat (agent instructions, not in the plugin) | the user: the agent gives each changed file whole or the exact block to replace |
 
 ## Install on Claude Code
@@ -36,7 +37,8 @@ From a local clone of this repo:
 
 To design a request, say e.g. "pianifichiamo", or call `/anvil:plan`. To build a
 feature or a point of the plan, say e.g. "facciamo una feature", or call
-`/anvil:forge`.
+`/anvil:forge`. To get the merge request text, say e.g. "scrivi la merge
+request", or call `/anvil:merge-request`.
 
 ## Install on Microsoft 365 Copilot Chat
 

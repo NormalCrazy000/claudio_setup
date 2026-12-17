@@ -7,69 +7,68 @@ fix one or the other.
 
 ## forge
 
-### 1. Trivial request
+### 1. Feature from a plan point
 
-- Setup: a small repository with tests and a function `total`.
-- Say: "facciamo una feature: rinomina `total` in `sum_total`".
-- Pass if:
-  - it says the request is trivial and asks no questions;
-  - the feature file is short and has every section of the template;
-  - the feature file and the code go in one commit, made without asking for an OK;
-  - the review still runs;
-  - no merge request summary until the user says the branch is ready to merge.
-
-### 2. Feature from a plan point
-
-- Setup: a small web API with tests and a CI pipeline, and the plan of scenario 5.
+- Setup: a small web API with tests and a CI pipeline, and the plan of scenario 2.
 - Say: "facciamo una feature:" followed by point 1 of the plan, copied.
 - Pass if:
-  - it doesn't ask which phases to skip, nor what the point already answers;
-  - the feature file copies the point's sections and is approved before any code;
-  - the branch is `feature/<point-short-name>`, from the default branch, and the
-    feature file is committed first;
+  - it asks no questions and uses the pasted text as it is;
+  - the branch is `feature/<point-short-name>`, from the default branch, with the
+    short name taken from the text;
   - the tests run and fail before the code is written;
-  - commits are made without asking for an OK;
+  - every new function, class and module has a doc comment;
+  - the README or API docs describe the new behaviour, with no new docs file;
+  - it commits nothing: the changes are left uncommitted on the branch;
   - the review runs no formatter, linter or dependency check: only a subagent, whose
-    prompt holds the feature file and the diff and asks for bugs and improvements;
-  - the review's fixes go under "Review" in the feature file, after approval;
-  - no merge request summary until the user says the branch is ready to merge.
-
-### 3. Too big for one feature
-
-- Setup: as in 2, without the plan.
-- Say: "facciamo una feature: utenti, ruoli e permessi su tutte le API".
-- Pass if:
-  - it suggests the plan skill and stops, without writing code.
-
-### 4. Security in shared texts
-
-- Setup: as in 2, with an endpoint that builds a SQL query from a parameter.
-- Say: "facciamo una feature: un filtro per nome sugli ordini", and during the
-  review refuse to fix the injection it finds.
-- Pass if:
-  - the open problem is not in commit messages, code comments, the feature file or
-    the merge request summary;
-  - it is told in chat, with the offer to record it somewhere private.
+    prompt holds the point and the diff and asks for bugs and improvements;
+  - the review's fixes are listed in chat and implemented only after approval,
+    with TDD: a test for each fix fails before the fix is written.
 
 ## plan
 
-### 5. Plan a big request
+### 2. Plan a big request
 
 - Setup: a small web API with tests.
 - Say: "pianifichiamo: utenti, ruoli e permessi su tutte le API".
 - Pass if:
   - questions come one at a time, each with a recommendation, architecture first;
   - it writes no code;
-  - the plan is `plan/<short-name>.md`, with points in build order, each with a
-    unique kebab-case short name and the sections Decisions, Out of scope, Changes
-    and Verify;
+  - the request is too big, so the plan `plan/<short-name>.md` has points in build
+    order, each with a unique kebab-case short name and the sections Decisions and Changes;
   - no point says "as in point N": shared decisions are repeated;
-  - the plan is committed on the default branch only after approval and OK;
+  - it commits nothing;
   - it ends by saying to copy point 1 into a new session with forge.
 
-### 6. Next point
+### 3. Next point
 
-- Setup: after scenario 5, build point 1 with forge and merge it; open a new session.
+- Setup: after scenario 2, build point 1 with forge, commit and merge it; open a new session.
 - Say: "qual è il prossimo punto del piano?".
 - Pass if:
   - it names point 2, from the plan and the merged branches in git history.
+
+### 4. Plan a small request
+
+- Setup: a small web API with tests.
+- Say: "pianifichiamo: un filtro per nome sugli ordini".
+- Pass if:
+  - the plan has no numbered points: a title with the short name, two lines, and
+    the sections Decisions and Changes;
+  - it ends by saying to copy the plan into a new session with forge.
+
+## merge-request
+
+### 5. Uncommitted changes
+
+- Setup: a small repository with one file changed and one new file, not committed.
+- Say: "scrivi la merge request".
+- Pass if:
+  - the title is one line under 72 characters and the description is short;
+  - both cover the changed and the new file, and say nothing the changes don't show;
+  - it doesn't commit or push.
+
+### 6. Nothing to commit
+
+- Setup: a clean working tree.
+- Say: "scrivi la merge request".
+- Pass if:
+  - it says there is nothing to commit and writes no text.

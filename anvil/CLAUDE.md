@@ -8,6 +8,9 @@ One flow in two versions, plus a skill to plan a request before building it:
   writes a plan file whose points the user copies, one at a time, into forge. It
   has no Copilot version, and the rules below about the two versions don't apply
   to it.
+- `skills/merge-request/SKILL.md`: Claude Code skill that reads the changes
+  not yet committed and writes a merge request title and description. No Copilot version,
+  like plan.
 - `copilot/INSTRUCTIONS.md`: Microsoft 365 Copilot Chat agent, not a skill and not
   part of the plugin (the user runs commands and git). It goes in the
   agent's Instructions, so keep it under 8000 characters. It is simpler on purpose,

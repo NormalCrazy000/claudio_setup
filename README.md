@@ -12,7 +12,7 @@ touching the others.
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`anvil/`](anvil/) | Plugin `anvil`: one skill to design and build a feature together (architecture and detail questions, approved feature file, TDD on a branch in one go, static, security, CI pipeline and dependency checks (project, local dev and CI) and clean-context review, existing docs updated, MR text), as a Claude Code skill (`forge`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin); and `sentinel`, a security audit of the whole repository, CI pipeline and dev and CI dependencies included, with a local report by severity and a list of fixes. Setup in its README | in use |
+| [`anvil/`](anvil/) | Plugin `anvil`: Claude Code skills to plan a request (`plan`), build each point with TDD on a branch and a clean-context review (`forge`), and write the merge request title and description (`merge-request`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin). Setup in its README | in use |
 
 ## Adding a new experiment
 

@@ -1,29 +1,22 @@
 # anvil
 
-A skill to design and build a feature together. The agent version has seven phases:
-architecture questions, detail questions (one at a time, with a recommendation), a
-feature file saved in `feature/<name>.md` to approve, TDD on the branch
-`feature/<name>` (the whole feature in one go, no steps), a review (formatter, lint,
-static analysis, a check of new dependencies and CI pipeline changes, then a review
-with a clean context against the feature file, security included), the
-project's existing documentation updated (only what the feature made false or users
-need to know; no new docs folder), and a
-merge request text to paste, written only when the branch is ready to merge. A request
-too big to review in one go can be split into parts, each built with the whole flow
-on its own branch and merged into one parent branch `feature/<name>`, which in the end
-holds the whole request and gets a single merge request text. The Copilot version is simpler, for weaker models: the same
-questions, then a short plan to approve and the complete code in one answer. Both
+Two skills that work together. `plan` designs a request with the user:
+architecture questions, then detail questions (one at a time, with a
+recommendation), and writes `plan/<name>.md`, committed after approval, with a list
+of points in build order. Each point is a small feature that stands on its own, with
+its decisions, what is out of scope, what changes and how to verify it.
+
+`forge` builds one feature, usually a point copied from the plan into a new session,
+in four phases: a feature file saved in `feature/<name>.md` to approve, TDD on the
+branch `feature/<name>` (the whole feature in one go), a review of the new code by a
+subagent with a clean context, looking for bugs and improvements to fix (the
+project's own checks are left to the project), and a merge request text to paste,
+written only when the branch is ready to merge.
+
+The Copilot version is simpler, for weaker models: the questions of `plan`
+for one feature, then a short plan to approve and the complete code in one answer. Both
 include the same short coding rules, adapted from the Karpathy guidelines, for every
 phase.
-
-The plugin also has `sentinel`, for what was built without the flow: it audits
-the whole repository (secrets in the files and in the git history, every dependency
-of the project, of local development and of the CI pipeline, the CI pipeline's
-security, static security analysis, a review of the sensitive code, the automatic checks
-missing locally and in CI) and writes a report in
-`security-audit/<date>.md`, kept out of git, with the findings by severity and a list
-of fixes, most severe first, each ready to make by hand or to give to
-`forge`. It changes nothing, and it has no Copilot version.
 
 Two versions of the same flow:
 
@@ -41,8 +34,9 @@ From a local clone of this repo:
 /plugin install anvil@anvil
 ```
 
-Say e.g. "facciamo una feature", or call `/anvil:forge`. For an audit,
-say e.g. "audit di sicurezza", or call `/anvil:sentinel`.
+To design a request, say e.g. "pianifichiamo", or call `/anvil:plan`. To build a
+feature or a point of the plan, say e.g. "facciamo una feature", or call
+`/anvil:forge`.
 
 ## Install on Microsoft 365 Copilot Chat
 
@@ -51,7 +45,7 @@ say e.g. "audit di sicurezza", or call `/anvil:sentinel`.
 
 ## Testing a change
 
-[`evals/scenarios.md`](evals/scenarios.md) lists fixed scenarios for both skills,
+[`evals/scenarios.md`](evals/scenarios.md) lists fixed scenarios for each skill,
 each with what to say and what must happen: run the ones of the skill you changed, on
 a throwaway repository.
 

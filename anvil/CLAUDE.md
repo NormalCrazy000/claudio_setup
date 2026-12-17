@@ -1,12 +1,11 @@
 # anvil
 
-One flow in two versions, plus a skill to audit a whole repository:
+One flow in two versions, plus a skill to plan a request before building it:
 
 - `skills/forge/SKILL.md`: Claude Code skill (runs commands, writes files,
   uses a subagent for the review).
-- `skills/sentinel/SKILL.md`: Claude Code skill that audits the whole
-  repository, past changes included, and writes a local report with a list of
-  fixes, for the user to make by hand or with forge; it changes no code. It
+- `skills/plan/SKILL.md`: Claude Code skill that asks the design questions and
+  writes a plan file whose points the user copies, one at a time, into forge. It
   has no Copilot version, and the rules below about the two versions don't apply
   to it.
 - `copilot/INSTRUCTIONS.md`: Microsoft 365 Copilot Chat agent, not a skill and not

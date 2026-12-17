@@ -1,0 +1,9 @@
+# Build outputs and local caches of every stack.
+.gradle/
+build/
+target/
+.dart_tool/
+pubspec.lock
+.venv/
+__pycache__/
+.pytest_cache/

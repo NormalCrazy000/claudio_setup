@@ -1,0 +1,3 @@
+# bulwark analysis options, included by projects with
+#   include: package:bulwark/analysis_options.yaml
+# Empty for now: lint rules and analyzer settings will be added here.

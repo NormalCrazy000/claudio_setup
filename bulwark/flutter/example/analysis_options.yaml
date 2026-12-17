@@ -1,0 +1,6 @@
+include: package:bulwark/analysis_options.yaml
+
+analyzer:
+  # Added by Flutter itself, which writes it back when it is missing.
+  exclude:
+    - build/**

@@ -1,0 +1,47 @@
+# Release of bulwark, started by .github/workflows/bulwark-release.yml on a pushed
+# bulwark-vX.Y.Z tag. Needs the repository checked out and a job token with
+# `packages: write`. Nothing is published if a check or a test fails.
+name: bulwark release
+description: Checks the versions against the tag, tests every stack, then publishes the Gradle plugin and the Maven parent POM to GitHub Packages.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: "21"
+        # Writes a settings.xml whose server `github` reads GITHUB_ACTOR and GITHUB_TOKEN.
+        server-id: github
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        channel: stable
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        # No cache in a job that publishes: a restored cache could change what is released.
+        enable-cache: false
+
+    - name: Check versions
+      shell: bash
+      # The tag goes through the environment, never straight into the script.
+      env:
+        TAG: ${{ github.ref_name }}
+      run: bulwark/tools/check-version.sh "${TAG#bulwark-v}"
+
+    - name: Test
+      shell: bash
+      run: bulwark/tools/test.sh
+
+    - name: Publish the Gradle plugin
+      shell: bash
+      working-directory: bulwark/gradle
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: ./gradlew publish
+
+    - name: Publish the Maven parent POM
+      shell: bash
+      working-directory: bulwark/maven
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: ./mvnw --batch-mode deploy

@@ -1,0 +1,28 @@
+# bulwark checks of a Gradle project, for its own workflow (see bulwark/README.md).
+# Needs the project checked out and a token that can read GitHub Packages, used to download
+# the bulwark plugin from GitHub Packages.
+name: bulwark gradle
+description: Sets up a JDK and runs ./gradlew check.
+
+inputs:
+  java-version:
+    description: JDK version to run Gradle with.
+    default: "21"
+  token:
+    description: >-
+      Token to read GitHub Packages: a personal access token (classic) with read:packages,
+      passed from a secret, since GitHub documents the job token only for its own repository.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+    - name: Check
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+      run: ./gradlew check

@@ -1,0 +1,17 @@
+# bulwark checks of a Flutter project, for its own workflow (see bulwark/README.md).
+# Needs the project checked out; bulwark comes from git, with no credentials.
+name: bulwark flutter
+description: Sets up Flutter and runs flutter analyze and flutter test.
+
+runs:
+  using: composite
+  steps:
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        channel: stable
+    - name: Analyze
+      shell: bash
+      run: flutter analyze
+    - name: Test
+      shell: bash
+      run: flutter test

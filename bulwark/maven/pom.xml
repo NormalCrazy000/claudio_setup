@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The bulwark parent POM: the shared standard of a Maven project. For now it only sets
+     the defaults below; formatter and security checks will be added here.
+     `./mvnw install` installs it locally; `./mvnw deploy` (run by the release job)
+     publishes it to GitHub Packages. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>io.github.normalcrazy000</groupId>
+  <artifactId>bulwark-parent</artifactId>
+  <!-- Kept equal in every stack by bulwark/tools/release.sh. -->
+  <version>0.1.0</version>
+  <packaging>pom</packaging>
+
+  <name>bulwark-parent</name>
+  <description>Shared standard of Maven projects (bulwark).</description>
+
+  <properties>
+    <!-- A default projects can override. -->
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <distributionManagement>
+    <!-- The id matches the server whose credentials setup-java writes in settings.xml. -->
+    <repository>
+      <id>github</id>
+      <url>https://maven.pkg.github.com/NormalCrazy000/claudio_setup</url>
+    </repository>
+  </distributionManagement>
+</project>

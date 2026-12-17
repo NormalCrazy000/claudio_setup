@@ -1,0 +1,16 @@
+# bulwark checks of a uv project, for its own workflow (see bulwark/README.md).
+# Needs the project checked out, with a uv.lock and pytest among its dependencies;
+# bulwark comes from git, with no credentials.
+name: bulwark uv
+description: Sets up uv and runs uv sync --locked and uv run --locked pytest.
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+    - name: Sync
+      shell: bash
+      run: uv sync --locked
+    - name: Test
+      shell: bash
+      run: uv run --locked pytest

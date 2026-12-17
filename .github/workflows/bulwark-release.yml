@@ -1,0 +1,22 @@
+# Trigger of the bulwark release: GitHub runs workflows only from this folder. The work
+# is done by bulwark/ci/github/release; see bulwark/README.md.
+name: bulwark release
+
+on:
+  push:
+    tags:
+      - "bulwark-v*"
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./bulwark/ci/github/release

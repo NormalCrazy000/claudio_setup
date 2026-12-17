@@ -1,0 +1,14 @@
+# Example uv project using bulwark from the local package. A real project takes it
+# from git instead (see bulwark/README.md).
+[project]
+name = "bulwark-example"
+version = "0.0.0"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = ["bulwark", "pytest"]
+
+[tool.uv.sources]
+# Not editable: the example sees the package as a project installing it would.
+bulwark = { path = "..", editable = false }

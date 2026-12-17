@@ -1,0 +1,30 @@
+# bulwark checks of a Maven project, for its own workflow (see bulwark/README.md).
+# Needs the project checked out and a token that can read GitHub Packages, used to download
+# the bulwark parent POM from GitHub Packages.
+name: bulwark maven
+description: Sets up a JDK with the GitHub Packages server and runs ./mvnw verify.
+
+inputs:
+  java-version:
+    description: JDK version to run Maven with.
+    default: "21"
+  token:
+    description: >-
+      Token to read GitHub Packages: a personal access token (classic) with read:packages,
+      passed from a secret, since GitHub documents the job token only for its own repository.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+        # Writes a settings.xml whose server `github` reads GITHUB_ACTOR and GITHUB_TOKEN.
+        server-id: github
+    - name: Verify
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+      run: ./mvnw --batch-mode verify

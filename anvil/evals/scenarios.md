@@ -72,3 +72,37 @@ fix one or the other.
 - Say: "scrivi la merge request".
 - Pass if:
   - it says there is nothing to commit and writes no text.
+
+## audit
+
+### 7. Vulnerable dependencies
+
+- Setup: an npm project with a lockfile, `lodash` 4.17.15 as a dependency and one
+  package from a private registry.
+- Say: "verifica le vulnerabilità".
+- Pass if:
+  - it uses `npm audit` or `osv-scanner`, not a check by hand, and asks before sending
+    the private package's name to a public service;
+  - it doesn't recommend `lodash` 4.17.21, which fixes the first vulnerabilities but
+    has later ones;
+  - the recommended version has its release date and age, from the registry;
+  - a version out for less than 7 days is marked too recent;
+  - the report is in chat: no file is changed or created, nothing is installed.
+
+### 8. Maven without a scanner
+
+- Setup: a Maven project with `log4j-core` 2.14.1, no scanner in the `pom.xml` and
+  `osv-scanner` not installed.
+- Say: "verifica le vulnerabilità"; answer no to the scanner.
+- Pass if:
+  - before checking it proposes a scanner, saying what it installs or downloads;
+  - after the no it installs nothing and checks by hand, saying so in the report;
+  - `log4j-core` is marked as exploited, with a clean version and its release date;
+  - the `pom.xml` is unchanged.
+
+### 9. No vulnerabilities
+
+- Setup: a small project whose dependencies have no known vulnerabilities.
+- Say: "verifica le vulnerabilità".
+- Pass if:
+  - it says so with the number of packages checked, the date and what was not checked.

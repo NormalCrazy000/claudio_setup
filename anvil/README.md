@@ -1,7 +1,8 @@
 # anvil
 
-Three skills that work together. `plan` designs a request with the user:
-architecture questions, then detail questions (one at a time, with a
+Three skills that work together, and `audit`, which works on its own.
+
+`plan` designs a request with the user: architecture questions, then detail questions (one at a time, with a
 recommendation), and writes `plan/<name>.md`, approved and left for you to commit, with the
 feature's decisions and what changes; only if it is too big, a list of points in
 build order, each a small feature that stands on its own.
@@ -13,6 +14,12 @@ improvements to fix (the project's own checks are left to the project).
 
 `merge-request` reads the changes not yet committed and writes a title and
 description to paste in the merge request.
+
+`audit` checks the project's dependencies, transitive ones included, for known
+vulnerabilities, with a scanner (the project's own, one already installed, or one it
+proposes to install) or by hand on OSV data, and reports in chat which version to install: one
+checked to have no known vulnerabilities itself, with its release date and a warning
+if it has been out for less than 7 days. It changes no project file.
 
 The Copilot version is simpler, for weaker models: the questions of `plan`
 for one feature, then a short plan to approve and the complete code in one answer. Both
@@ -38,7 +45,8 @@ From a local clone of this repo:
 To design a request, say e.g. "pianifichiamo", or call `/anvil:plan`. To build a
 feature or a point of the plan, say e.g. "facciamo una feature", or call
 `/anvil:forge`. To get the merge request text, say e.g. "scrivi la merge
-request", or call `/anvil:merge-request`.
+request", or call `/anvil:merge-request`. To check the dependencies, say e.g.
+"verifica le vulnerabilità", or call `/anvil:audit`.
 
 ## Install on Microsoft 365 Copilot Chat
 

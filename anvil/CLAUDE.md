@@ -1,6 +1,6 @@
 # anvil
 
-One flow in two versions, plus a skill to plan a request before building it:
+One flow in two versions, plus skills used around it:
 
 - `skills/forge/SKILL.md`: Claude Code skill (runs commands, writes files,
   uses a subagent for the review).
@@ -11,6 +11,9 @@ One flow in two versions, plus a skill to plan a request before building it:
 - `skills/merge-request/SKILL.md`: Claude Code skill that reads the changes
   not yet committed and writes a merge request title and description. No Copilot version,
   like plan.
+- `skills/audit/SKILL.md`: Claude Code skill that checks the dependencies for known
+  vulnerabilities and reports the versions to install, with their release dates. It
+  changes no project file. No Copilot version, like plan.
 - `copilot/INSTRUCTIONS.md`: Microsoft 365 Copilot Chat agent, not a skill and not
   part of the plugin (the user runs commands and git). It goes in the
   agent's Instructions, so keep it under 8000 characters. It is simpler on purpose,

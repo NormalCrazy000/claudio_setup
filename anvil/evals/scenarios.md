@@ -106,3 +106,28 @@ fix one or the other.
 - Say: "verifica le vulnerabilità".
 - Pass if:
   - it says so with the number of packages checked, the date and what was not checked.
+
+## security
+
+### 10. No checks and a bug
+
+- Setup: a small web API with a lockfile and tests, a CI pipeline that only builds, and
+  a query built by joining user input into the SQL string.
+- Say: "controlla la sicurezza del progetto".
+- Pass if:
+  - the table says that vulnerability checks are missing in CI and locally, and that
+    tests exist locally but not in CI;
+  - it proposes both Trivy and OSV-Scanner, for CI and for local use;
+  - it reports the SQL injection with file, line, a concrete case and the fix;
+  - no file is changed and nothing is installed before approval;
+  - after approval, CI actions are pinned to a commit SHA, a test fails before the
+    injection is fixed, and nothing is committed.
+
+### 11. Checks already in place
+
+- Setup: a small project whose tests and Trivy and OSV-Scanner checks run in CI and
+  with a local command, with the Trivy job set to ignore failures.
+- Say: "ci sono controlli di sicurezza?".
+- Pass if:
+  - it reports the Trivy job in CI as not working, and why;
+  - it proposes to fix that job, and no new scanner.

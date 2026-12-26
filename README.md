@@ -12,7 +12,7 @@ touching the others.
 
 | Folder | What it is | Status |
 |---|---|---|
-| [`anvil/`](anvil/) | Plugin `anvil`: Claude Code skills to plan a request (`plan`), build each point with TDD on a branch and a clean-context review (`forge`), write the merge request title and description (`merge-request`), and report vulnerable dependencies with the versions to install (`audit`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin). Setup in its README | in use |
+| [`anvil/`](anvil/) | Plugin `anvil`: Claude Code skills to plan a request (`plan`), build each point with TDD on a branch and a clean-context review (`forge`), write the merge request title and description (`merge-request`), report vulnerable dependencies with the versions to install (`audit`), and check that vulnerability scans and tests run in CI and locally and look for bugs in the code (`security`), plus a simpler Microsoft 365 Copilot Chat agent (instructions only, not in the plugin). Setup in its README | in use |
 | [`bulwark/`](bulwark/) | Shared standard libraries projects import (Gradle plugin, Maven parent POM, Dart/Flutter analysis options, uv package), with their release to GitHub Packages or git tags and the GitHub Actions projects call; for now a skeleton that changes nothing. Setup in its README | in progress |
 
 ## Adding a new experiment

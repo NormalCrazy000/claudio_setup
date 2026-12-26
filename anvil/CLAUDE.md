@@ -14,6 +14,10 @@ One flow in two versions, plus skills used around it:
 - `skills/audit/SKILL.md`: Claude Code skill that checks the dependencies for known
   vulnerabilities and reports the versions to install, with their release dates. It
   changes no project file. No Copilot version, like plan.
+- `skills/security/SKILL.md`: Claude Code skill that checks whether vulnerability checks
+  and tests run in CI and locally, proposes Trivy and OSV-Scanner where they are missing,
+  and looks for bugs in the code. It changes files only after approval. No Copilot
+  version, like plan.
 - `copilot/INSTRUCTIONS.md`: Microsoft 365 Copilot Chat agent, not a skill and not
   part of the plugin (the user runs commands and git). It goes in the
   agent's Instructions, so keep it under 8000 characters. It is simpler on purpose,

@@ -1,7 +1,7 @@
 ---
 name: security
 description: >-
-  Use when the user wants to check a whole project's security: whether vulnerability checks and tests run both in CI and locally, adding Trivy and OSV-Scanner where they are missing, and whether the code has bugs or security problems (e.g. "controlla la sicurezza del progetto", "security check", "ci sono controlli di sicurezza?", "cerca bug nel progetto"). For a report on vulnerable dependencies only, use audit.
+  Use when the user wants to check a whole project's security: whether vulnerability checks and tests run both in CI and locally, adding Trivy and OSV-Scanner where they are missing, and whether the code has bugs or security problems (e.g. "controlla la sicurezza del progetto", "security check", "ci sono controlli di sicurezza?", "cerca bug nel progetto").
 ---
 
 # security

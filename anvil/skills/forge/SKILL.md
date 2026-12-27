@@ -1,7 +1,7 @@
 ---
 name: forge
 description: >-
-  Use when the user pastes a feature to build, usually written with the plan skill, to build it on its own branch with TDD and a clean-context review (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
+  Use when the user pastes a feature to build, usually written with the plan skill, to build it on the current branch with TDD and a clean-context review; for a whole plan file, use forge-plan (e.g. "nuova feature", "facciamo una feature", "let's build a feature").
 ---
 
 # forge
@@ -22,8 +22,8 @@ Follow these rules in every phase. Adapted from forrestchang/andrej-karpathy-ski
 
 ### 1. Implement
 
-Start from the default branch. Create the branch `feature/<short-name>`, with the
-short name taken from the pasted text. Before writing code, run the existing tests
+Work on the current branch and never create one. If it is the default branch, stop and
+ask the user to create a branch first. Before writing code, run the existing tests
 and tell the user which already fail; leave them alone. TDD: write the tests that
 prove the feature works, see them fail for the expected reason, write the minimum
 code to make them pass, refactor, run all tests. Commit nothing: the user commits.
@@ -58,5 +58,5 @@ Check each finding yourself and drop the wrong ones and those against the coding
 rules. List the fixes in chat, wait for approval, then implement them following the
 rules of phase 1 (TDD, comments, docs, when to stop, no commit). At most two review
 rounds: the second gives the subagent the first round's findings and the diff of the
-whole change, to check that each finding is closed and nothing broke. Then report
-what is left.
+whole change, to check that each finding is closed and nothing broke; its fixes wait
+for approval too. Then report what is left.

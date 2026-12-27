@@ -8,8 +8,8 @@
     {
       "name": "anvil",
       "source": "./",
-      "description": "Builds a feature together: TDD on its own branch in one go and a clean-context review for bugs and improvements. Plus plan: design questions and a plan file whose points each become a feature for forge; merge-request: a merge request title and description from the changes not yet committed; audit: a report of the vulnerable dependencies, with the version to install and its release date; and security: a check that vulnerability scans and tests run in CI and locally, and a search for bugs in the code. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
-      "version": "0.44.0"
+      "description": "Builds a feature together: TDD in one go and a clean-context review for bugs and improvements. Plus plan: design questions and a plan file whose points each become a feature for forge; forge-plan: builds the whole plan on one branch, with one commit per point; merge-request: a merge request title and description from the changes not yet committed or the branch's commits; and security: a check that vulnerability scans and tests run in CI and locally, and a search for bugs in the code. For Claude Code; a simpler Microsoft 365 Copilot Chat agent lives in the same folder.",
+      "version": "0.45.0"
     }
   ]
 }

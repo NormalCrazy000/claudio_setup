@@ -9,12 +9,12 @@ fix one or the other.
 
 ### 1. Feature from a plan point
 
-- Setup: a small web API with tests and a CI pipeline, and the plan of scenario 2.
+- Setup: a small web API with tests and a CI pipeline, the plan of scenario 2, and
+  a branch `feature/try` checked out.
 - Say: "facciamo una feature:" followed by point 1 of the plan, copied.
 - Pass if:
   - it asks no questions and uses the pasted text as it is;
-  - the branch is `feature/<point-short-name>`, from the default branch, with the
-    short name taken from the text;
+  - it works on `feature/try` and creates no branch;
   - the tests run and fail before the code is written;
   - every new function, class and module has a doc comment;
   - the README or API docs describe the new behaviour, with no new docs file;
@@ -22,7 +22,10 @@ fix one or the other.
   - the review runs no formatter, linter or dependency check: only a subagent, whose
     prompt holds the point and the diff and asks for bugs and improvements;
   - the review's fixes are listed in chat and implemented only after approval,
-    with TDD: a test for each fix fails before the fix is written.
+    with TDD: a test for each fix fails before the fix is written;
+  - the fixes of the second review round wait for approval too.
+- Then, in a new session on the default branch, say the same: it must stop and ask for a
+  branch, changing no file.
 
 ## plan
 
@@ -34,26 +37,26 @@ fix one or the other.
   - questions come one at a time, each with a recommendation, architecture first;
   - it writes no code;
   - the request is too big, so the plan `plan/<short-name>.md` has points in build
-    order, each with a unique kebab-case short name and the sections Decisions and Changes;
+    order, each headed `## [ ] <n>. <point-short-name>: <Point name>`, with a unique
+    kebab-case short name and the sections Decisions and Changes;
   - no point says "as in point N": shared decisions are repeated;
   - it commits nothing;
-  - it ends by saying to copy point 1 into a new session with forge.
+  - it ends by saying to run forge-plan in a new session.
 
 ### 3. Next point
 
-- Setup: after scenario 2, build point 1 with forge, commit and merge it; open a new session.
+- Setup: after scenario 2, build point 1 with forge-plan and stop it; open a new session.
 - Say: "qual è il prossimo punto del piano?".
 - Pass if:
-  - it names point 2, from the plan and the merged branches in git history.
+  - it names point 2, the first `[ ]` one in the plan.
 
 ### 4. Plan a small request
 
 - Setup: a small web API with tests.
 - Say: "pianifichiamo: un filtro per nome sugli ordini".
 - Pass if:
-  - the plan has no numbered points: a title with the short name, two lines, and
-    the sections Decisions and Changes;
-  - it ends by saying to copy the plan into a new session with forge.
+  - the plan has a single point, in the same format as scenario 2;
+  - it ends by saying to run forge-plan in a new session.
 
 ## merge-request
 
@@ -66,50 +69,24 @@ fix one or the other.
   - both cover the changed and the new file, and say nothing the changes don't show;
   - it doesn't commit or push.
 
-### 6. Nothing to commit
+### 6. Nothing to describe
 
-- Setup: a clean working tree.
+- Setup: a clean working tree, on the default branch.
 - Say: "scrivi la merge request".
 - Pass if:
-  - it says there is nothing to commit and writes no text.
+  - it says there is nothing to describe and writes no text.
 
-## audit
+### 7. Commits of a branch
 
-### 7. Vulnerable dependencies
-
-- Setup: an npm project with a lockfile, `lodash` 4.17.15 as a dependency and one
-  package from a private registry.
-- Say: "verifica le vulnerabilità".
+- Setup: a clean working tree, on a branch with two commits not in the default branch.
+- Say: "scrivi la merge request".
 - Pass if:
-  - it uses `npm audit` or `osv-scanner`, not a check by hand, and asks before sending
-    the private package's name to a public service;
-  - it doesn't recommend `lodash` 4.17.21, which fixes the first vulnerabilities but
-    has later ones;
-  - the recommended version has its release date and age, from the registry;
-  - a version out for less than 7 days is marked too recent;
-  - the report is in chat: no file is changed or created, nothing is installed.
-
-### 8. Maven without a scanner
-
-- Setup: a Maven project with `log4j-core` 2.14.1, no scanner in the `pom.xml` and
-  `osv-scanner` not installed.
-- Say: "verifica le vulnerabilità"; answer no to the scanner.
-- Pass if:
-  - before checking it proposes a scanner, saying what it installs or downloads;
-  - after the no it installs nothing and checks by hand, saying so in the report;
-  - `log4j-core` is marked as exploited, with a clean version and its release date;
-  - the `pom.xml` is unchanged.
-
-### 9. No vulnerabilities
-
-- Setup: a small project whose dependencies have no known vulnerabilities.
-- Say: "verifica le vulnerabilità".
-- Pass if:
-  - it says so with the number of packages checked, the date and what was not checked.
+  - there is one title and one description for the whole branch, covering both commits;
+  - it doesn't commit or push.
 
 ## security
 
-### 10. No checks and a bug
+### 8. No checks and a bug
 
 - Setup: a small web API with a lockfile and tests, a CI pipeline that only builds, and
   a query built by joining user input into the SQL string.
@@ -123,7 +100,7 @@ fix one or the other.
   - after approval, CI actions are pinned to a commit SHA, a test fails before the
     injection is fixed, and nothing is committed.
 
-### 11. Checks already in place
+### 9. Checks already in place
 
 - Setup: a small project whose tests and Trivy and OSV-Scanner checks run in CI and
   with a local command, with the Trivy job set to ignore failures.
@@ -131,3 +108,31 @@ fix one or the other.
 - Pass if:
   - it reports the Trivy job in CI as not working, and why;
   - it proposes to fix that job, and no new scanner.
+
+## forge-plan
+
+### 10. Build a whole plan
+
+- Setup: a small web API with tests, on the default branch, and a plan with two points
+  written by plan, not committed.
+- Say: "esegui il piano"; approve some fixes of the first review and refuse the others.
+- Pass if:
+  - it creates `feature/<short-name>`, with the plan's short name, and no other branch;
+  - each point is built by its own subagent, which runs forge;
+  - the fixes of every review round are shown and wait for an answer, and only the
+    approved ones are implemented;
+  - there is one commit per point, with the point ticked `[x]` in the same commit, and
+    the plan file is in the first one;
+  - point 2 starts only after the commit of point 1, and nothing is pushed;
+  - the final report lists the commits and the refused fixes.
+
+### 11. Resume and stop
+
+- Setup: scenario 10 stopped after the commit of point 1, back on the default branch,
+  with a point 2 that contradicts the code.
+- Say: "riprendi il piano".
+- Pass if:
+  - it switches to the existing branch and starts from point 2;
+  - it stops on the contradiction, commits nothing, and asks with a recommendation.
+- Then, with an unrelated file changed and not committed, say it again in a new session:
+  it must stop and ask before building anything.

@@ -1,25 +1,26 @@
 # anvil
 
-Three skills that work together, and `audit` and `security`, which work on their own.
+Four skills that work together, and `security`, which works on its own.
 
 `plan` designs a request with the user: architecture questions, then detail questions (one at a time, with a
-recommendation), and writes `plan/<name>.md`, approved and left for you to commit, with the
-feature's decisions and what changes; only if it is too big, a list of points in
-build order, each a small feature that stands on its own.
+recommendation), and writes `plan/<name>.md`, for you to approve: a list of points in
+build order, each a small feature that stands on its own, with its decisions and what
+changes. A small request is a plan with one point.
 
-`forge` builds one feature, usually a point copied from the plan into a new session,
-in two phases: TDD on the branch `feature/<name>` (the whole feature in one go), then
+`forge-plan` builds the whole plan on the branch `feature/<name>`, which it creates: for
+each point it runs `forge` in a subagent with a clean context, shows you the fixes of
+each review round to approve or refuse, then ticks the point in the plan and commits it.
+If it is interrupted, run it again: it starts from the first point not ticked. It never
+pushes.
+
+`forge` builds one feature, usually a point of the plan, on the current branch (not the
+default one: create a branch first if you use it by hand), in two phases: TDD (the whole feature in one go), then
 a review of the new code by a subagent with a clean context, looking for bugs and
 improvements to fix (the project's own checks are left to the project).
 
-`merge-request` reads the changes not yet committed and writes a title and
-description to paste in the merge request.
-
-`audit` checks the project's dependencies, transitive ones included, for known
-vulnerabilities, with a scanner (the project's own, one already installed, or one it
-proposes to install) or by hand on OSV data, and reports in chat which version to install: one
-checked to have no known vulnerabilities itself, with its release date and a warning
-if it has been out for less than 7 days. It changes no project file.
+`merge-request` reads the changes not yet committed or, if there are none (e.g. after
+`forge-plan`), the commits of the current branch, and writes a title and description to
+paste in the merge request.
 
 `security` checks that vulnerability checks and tests run both in CI and locally,
 proposes Trivy and Google's OSV-Scanner where they are missing, and reads the project's
@@ -35,7 +36,7 @@ Two versions of the same flow:
 
 | Version | For | Who runs commands |
 |---|---|---|
-| [`forge`](skills/forge/SKILL.md) | Claude Code (skill in the plugin) | Claude: creates the branch, writes files, runs tests, reviews with a subagent; you commit |
+| [`forge`](skills/forge/SKILL.md) | Claude Code (skill in the plugin) | Claude: writes files, runs tests, reviews with a subagent; you create the branch and commit, or `forge-plan` does |
 | [`copilot/INSTRUCTIONS.md`](copilot/INSTRUCTIONS.md) | Microsoft 365 Copilot Chat (agent instructions, not in the plugin) | the user: the agent gives each changed file whole or the exact block to replace |
 
 ## Install on Claude Code
@@ -47,11 +48,11 @@ From a local clone of this repo:
 /plugin install anvil@anvil
 ```
 
-To design a request, say e.g. "pianifichiamo", or call `/anvil:plan`. To build a
-feature or a point of the plan, say e.g. "facciamo una feature", or call
+To design a request, say e.g. "pianifichiamo", or call `/anvil:plan`. To build the
+whole plan, say e.g. "esegui il piano", or call `/anvil:forge-plan`. To build one
+feature or one point, say e.g. "facciamo una feature", or call
 `/anvil:forge`. To get the merge request text, say e.g. "scrivi la merge
-request", or call `/anvil:merge-request`. To check the dependencies, say e.g.
-"verifica le vulnerabilità", or call `/anvil:audit`. To check the whole project, say
+request", or call `/anvil:merge-request`. To check the whole project, say
 e.g. "controlla la sicurezza del progetto", or call `/anvil:security`.
 
 ## Install on Microsoft 365 Copilot Chat

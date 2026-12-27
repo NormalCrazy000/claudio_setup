@@ -1,15 +1,14 @@
 ---
 name: plan
 description: >-
-  Use when the user wants to design a feature or a big request before building it: questions one at a time, then a plan file whose points each become a feature to build with forge (e.g. "pianifichiamo", "facciamo un piano", "progettiamo la feature", "let's plan this feature").
+  Use when the user wants to design a feature or a big request before building it: questions one at a time, then a plan file whose points each become a feature to build, all together with forge-plan or one at a time with forge (e.g. "pianifichiamo", "facciamo un piano", "progettiamo la feature", "let's plan this feature").
 ---
 
 # plan
 
-Design a request with the user and write a plan file: the feature, or, only if it
-is too big to review in one go, the points to build in order, each a small feature.
-The user copies the feature, or one point at a time, into a new session with the
-forge skill. Only design and write the plan: write no code.
+Design a request with the user and write a plan file: the points to build in order,
+each a small feature, or a single point if the request is small. The forge-plan skill
+then builds the whole plan, running forge on each point. Only design and write the plan: write no code.
 
 The plan file can be read by attackers: never write in them a security
 problem that is still open; tell the user in chat only.
@@ -30,42 +29,49 @@ rules as phase 1. Stop when no open question would change the plan.
 
 ## 3. Plan file
 
-Write `plan/<short-name>.md` at the git root:
+Write `plan/<short-name>.md` at the git root. The forge-plan skill reads it, so keep
+exactly this structure, always with points, even if there is only one:
 
     # <short-name>: <Feature name>
 
     <what and why, in two lines>
 
-    ## Decisions
+    ## [ ] 1. <point-short-name>: <Point name>
+
+    <what and why, in two lines>
+
+    ### Decisions
     - <each decision>
 
-    ## Changes
+    ### Changes
     - <what changes, where>
 
-forge uses the short name, in kebab case, for the branch `feature/<short-name>`.
+    ## [ ] 2. <point-short-name>: <Point name>
+    …
 
-Only if the feature is too big to review in one go, split it into points in build
-order instead: after the title and the two lines, one `## <n>. <point-short-name>:
-<Feature name>` section per point, each with the two lines and the sections above as
-`###`. Each point must:
+The short names are in kebab case. forge-plan uses the plan's one for the branch
+`feature/<short-name>`, and changes `[ ]` to `[x]` when a point is built and committed.
+Use no other `##` heading.
+
+Use one point if the feature is small enough to review in one go; only if it is too big,
+split it into points in build order. Each point must:
 
 - be small enough to review in one go, and work on its own once the points before it
-  are merged;
-- stand on its own: the user copies it alone into a new session, so it must say
-  everything needed to build it. Repeat the decisions it shares with other points,
+  are built;
+- stand on its own: forge gets it alone, in a clean context, and can't ask, so it must
+  say everything needed to build it. Repeat the decisions it shares with other points,
   never write "as in point 2";
-- have a short name, in kebab case, unique in the plan, used for the branch
-  `feature/<point-short-name>`.
+- have a short name unique in the plan.
 
 Wait for approval; if the user asks for changes, update the file and ask again.
-Commit nothing: the user commits.
+Commit nothing: forge-plan commits the plan file with the first point.
 
-End by telling the user to copy the plan into a new session with forge; with points,
-copy point 1, and each next point once the one before it is merged. The points done
-are the merged branches `feature/<point-short-name>`: when the user asks which comes
-next, read the plan and the git history.
+End by telling the user to run forge-plan in a new session to build the whole plan, or
+to copy a single point into forge to build it by hand. When the user asks which point
+comes next, it is the first `[ ]` one, on the branch `feature/<short-name>` if it exists.
 
 ## Changing the plan
 
 If building shows the plan is wrong (a later point must change, a point is missing or
-no longer needed), update the points not yet built and wait for approval.
+no longer needed), update the points not yet built and wait for approval. Never change
+the `[x]` ones.

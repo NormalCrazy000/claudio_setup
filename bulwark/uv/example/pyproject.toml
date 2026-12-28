@@ -12,3 +12,7 @@ dev = ["bulwark", "pytest"]
 [tool.uv.sources]
 # Not editable: the example sees the package as a project installing it would.
 bulwark = { path = "..", editable = false }
+
+[tool.uv]
+# Only versions at least 7 days old. For one urgent fix see the README.
+exclude-newer = "7 days"

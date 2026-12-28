@@ -1,0 +1,53 @@
+# One pull request a week per ecosystem, only with versions at least 7 days old.
+# Security updates do not wait: they arrive at once, and merging them is your decision.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/bulwark/ci/github/*"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ["*"]
+  - package-ecosystem: gradle
+    directory: /bulwark/gradle
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      gradle:
+        patterns: ["*"]
+  - package-ecosystem: maven
+    directory: /bulwark/maven
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      maven:
+        patterns: ["*"]
+  - package-ecosystem: pub
+    directory: /bulwark/flutter
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pub:
+        patterns: ["*"]
+  - package-ecosystem: uv
+    directories:
+      - "/bulwark/uv"
+      - "/bulwark/uv/example"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      uv:
+        patterns: ["*"]

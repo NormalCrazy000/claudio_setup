@@ -16,3 +16,5 @@ bulwark = { path = "..", editable = false }
 [tool.uv]
 # Only versions at least 7 days old. For one urgent fix see the README.
 exclude-newer = "7 days"
+# Built from the folder next to this one, also where uv is set to refuse builds.
+no-binary-package = ["bulwark"]

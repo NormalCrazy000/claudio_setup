@@ -24,7 +24,17 @@ touching the others.
 
 ## Using a plugin from here
 
-Each plugin folder is its own marketplace. To install one from a local clone:
+Each plugin folder is its own marketplace. From the repository root, install Anvil
+for Codex with:
+
+```sh
+codex plugin marketplace add ./anvil
+codex plugin add anvil@anvil
+```
+
+Codex and Claude Code both load the five skills from `anvil/skills/`.
+
+For Claude Code, run:
 
 ```
 /plugin marketplace add ./anvil
